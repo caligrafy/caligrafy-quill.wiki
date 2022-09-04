@@ -132,9 +132,9 @@ We have created a rigorous documentation to help you understand the basics of th
     > + [HTML Forms](https://github.com/caligrafy/caligrafy-quill/wiki/9.-Helpers-,-Forms-&-REST-API#forms)
     > + [REST API](https://github.com/caligrafy/caligrafy-quill/wiki/9.-Helpers-,-Forms-&-REST-API#restapi)
 10. [Authentication](https://github.com/caligrafy/caligrafy-quill/wiki/9.1-Authentication)
-11. [Stripe & Cryptocurrency Payment](https://github.com/DoryAzar/caligrafy/wiki/9.2-Stripe-&-Cryptocurrency-Payment)
+11. [Stripe & Cryptocurrency Payment](https://github.com/caligrafy/caligrafy-quill/wiki/9.2-Stripe-&-Cryptocurrency-Payment)
 12. [Metadata & Rich Cards](https://github.com/caligrafy/caligrafy-quill/wiki/9.3-Metadata-&-Social-Rich-Cards)
-13. [Search Referencing and Analytics](https://github.com/DoryAzar/caligrafy/wiki/9.4-Search-Referencing-and-Analytics)
+13. [Search Referencing and Analytics](https://github.com/caligrafy/caligrafy-quill/wiki/9.4-Search-Referencing-and-Analytics)
 
 ### Caligrafy and Vue.js
 
@@ -145,29 +145,29 @@ This framework integrates seamlessly with Vue.js to combine the best of PHP with
 
 In this section, we cover the basics of a PHP developer could quickly use VueJS. 
 
-1. [Understanding the flow of information](https://github.com/DoryAzar/caligrafy/wiki/9.7-Understanding-the-flow-of-information)
-2. [Understanding structure](https://github.com/DoryAzar/caligrafy/wiki/9.7.1-Understanding-the-structure)
-3. [Routes](https://github.com/DoryAzar/caligrafy/wiki/9.7.2-Routes)
-3. [Requests](https://github.com/DoryAzar/caligrafy/wiki/9.7.3-Requests)
-4. [Forms](https://github.com/DoryAzar/caligrafy/wiki/9.7.4-Forms)
-5. [Validations](https://github.com/DoryAzar/caligrafy/wiki/9.7.5-Validations)
-6. [Components](https://github.com/DoryAzar/caligrafy/wiki/9.7.6-Components)
+1. [Understanding the flow of information](https://github.com/caligrafy/caligrafy-quill/wiki/9.7-Understanding-the-flow-of-information)
+2. [Understanding structure](https://github.com/caligrafy/caligrafy-quill/wiki/9.7.1-Understanding-the-structure)
+3. [Routes](https://github.com/caligrafy/caligrafy-quill/wiki/9.7.2-Routes)
+3. [Requests](https://github.com/caligrafy/caligrafy-quill/wiki/9.7.3-Requests)
+4. [Forms](https://github.com/caligrafy/caligrafy-quill/wiki/9.7.4-Forms)
+5. [Validations](https://github.com/caligrafy/caligrafy-quill/wiki/9.7.5-Validations)
+6. [Components](https://github.com/caligrafy/caligrafy-quill/wiki/9.7.6-Components)
 
 #### For large scale application purposes
 
 In order to build large scale applications using Vue, we need the ability to leverage the powerful capabilities of Vue such as Single Page Application (SPA) and Single File Components (SFC). 
 
-1. [Setting up the Vue application](https://github.com/DoryAzar/caligrafy/wiki/9.8.1---Setting-up-the-Vue-application)
-2. [Routing for Single Page Applications](https://github.com/DoryAzar/caligrafy/wiki/9.8.2-Routing-for-Single-Page-Applications)
-3. [Single File Components](https://github.com/DoryAzar/caligrafy/wiki/9.8.3-Single-File-Components)
-4. [State Management](https://github.com/DoryAzar/caligrafy/wiki/9.8.4-State-Management)
+1. [Setting up the Vue application](https://github.com/caligrafy/caligrafy-quill/wiki/9.8.1---Setting-up-the-Vue-application)
+2. [Routing for Single Page Applications](https://github.com/caligrafy/caligrafy-quill/wiki/9.8.2-Routing-for-Single-Page-Applications)
+3. [Single File Components](https://github.com/caligrafy/caligrafy-quill/wiki/9.8.3-Single-File-Components)
+4. [State Management](https://github.com/caligrafy/caligrafy-quill/wiki/9.8.4-State-Management)
 
 ### AI in Caligrafy
 
 Caligrafy provides easy ways to include Artificial Intelligence and Machine Learning to offer features such as Bots, Face Detection and Recognition. 
 
-1. [Creating Bots with Watson](https://github.com/DoryAzar/caligrafy/wiki/9.9.1-Creating-Bots-with-Watson)
-2. [Face Detection and Recognition](https://github.com/DoryAzar/caligrafy/wiki/9.9.2-Face-Detection-and-Face-Recognition)
+1. [Creating Bots with Watson](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.1-Creating-Bots-with-Watson)
+2. [Face Detection and Recognition](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.2-Face-Detection-and-Face-Recognition)
     
 ## Learn through examples
 
