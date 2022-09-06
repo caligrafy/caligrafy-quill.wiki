@@ -1,4 +1,4 @@
-### Learning Caligrafy
+## Learning Caligrafy
 
 1. [Getting Started](https://github.com/caligrafy/caligrafy-quill/wiki/1.-Getting-Started)
     > + [Installation](https://github.com/caligrafy/caligrafy-quill/wiki/1.-Getting-Started)
@@ -55,7 +55,9 @@
 12. [Metadata & Rich Cards](https://github.com/caligrafy/caligrafy-quill/wiki/9.3-Metadata-&-Social-Rich-Cards)
 13. [Search Referencing and Analytics](https://github.com/caligrafy/caligrafy-quill/wiki/9.4-Search-Referencing-and-Analytics)
 
-### Caligrafy and Vue.js for learning purposes
+## Caligrafy and VueJS
+
+### Basics
 
 1. [Understanding the flow of information](https://github.com/caligrafy/caligrafy-quill/wiki/9.7-Understanding-the-flow-of-information)
 2. [Understanding structure](https://github.com/caligrafy/caligrafy-quill/wiki/9.7.1-Understanding-the-structure)
@@ -65,14 +67,25 @@
 5. [Validations](https://github.com/caligrafy/caligrafy-quill/wiki/9.7.5-Validations)
 6. [Components](https://github.com/caligrafy/caligrafy-quill/wiki/9.7.6-Components)
 
-### Caligrafy and Vue.js for large scale applications
+### For prototyping and learning purposes
+
+1. [Setting up Vue to be used as a library]()
+2. [Page and Data Routing]()
+3. [Application and Component Structure]()
+
+
+### For large scale application purposes
+
+In order to build large scale applications using Vue, we need the ability to leverage the powerful capabilities of Vue such as Single Page Application (SPA) and Single File Components (SFC). 
 
 1. [Setting up the Vue application](https://github.com/caligrafy/caligrafy-quill/wiki/9.8.1---Setting-up-the-Vue-application)
 2. [Routing for Single Page Applications](https://github.com/caligrafy/caligrafy-quill/wiki/9.8.2-Routing-for-Single-Page-Applications)
 3. [Single File Components](https://github.com/caligrafy/caligrafy-quill/wiki/9.8.3-Single-File-Components)
 4. [State Management](https://github.com/caligrafy/caligrafy-quill/wiki/9.8.4-State-Management)
 
-### AI in Caligrafy
+## AI in Caligrafy
+
+Caligrafy provides easy ways to include Artificial Intelligence and Machine Learning to offer features such as Bots, Face Detection and Recognition. 
 
 1. [Creating Bots with Watson](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.1-Creating-Bots-with-Watson)
 2. [Face Detection and Recognition](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.2-Face-Detection-and-Face-Recognition)
