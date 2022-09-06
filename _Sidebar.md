@@ -72,7 +72,7 @@
 3. [Single File Components](https://github.com/caligrafy/caligrafy-quill/wiki/9.8.3-Single-File-Components)
 4. [State Management](https://github.com/caligrafy/caligrafy-quill/wiki/9.8.4-State-Management)
 
-## AI in Caligrafy
+### AI in Caligrafy
 
 1. [Creating Bots with Watson](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.1-Creating-Bots-with-Watson)
 2. [Face Detection and Recognition](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.2-Face-Detection-and-Face-Recognition)
