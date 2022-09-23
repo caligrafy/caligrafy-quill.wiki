@@ -67,13 +67,6 @@
 5. [Validations](https://github.com/caligrafy/caligrafy-quill/wiki/9.7.5-Validations)
 6. [Components](https://github.com/caligrafy/caligrafy-quill/wiki/9.7.6-Components)
 
-### For prototyping and learning purposes
-
-1. [Setting up Vue to be used as a library]()
-2. [Page and Data Routing]()
-3. [Application and Component Structure]()
-
-
 ### For large scale application purposes
 
 1. [Setting up the Vue application](https://github.com/caligrafy/caligrafy-quill/wiki/9.8.1---Setting-up-the-Vue-application)
