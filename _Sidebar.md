@@ -57,7 +57,7 @@
 
 ## Caligrafy and VueJS
 
-### Basics
+#### Basics - Vue.js as a library
 
 1. [Understanding the flow of information](https://github.com/caligrafy/caligrafy-quill/wiki/9.7-Understanding-the-flow-of-information)
 2. [Understanding structure](https://github.com/caligrafy/caligrafy-quill/wiki/9.7.1-Understanding-the-structure)
@@ -67,7 +67,7 @@
 5. [Validations](https://github.com/caligrafy/caligrafy-quill/wiki/9.7.5-Validations)
 6. [Components](https://github.com/caligrafy/caligrafy-quill/wiki/9.7.6-Components)
 
-### For large scale application purposes
+#### For large scale application purposes
 
 1. [Setting up the Vue application](https://github.com/caligrafy/caligrafy-quill/wiki/9.8.1---Setting-up-the-Vue-application)
 2. [Routing for Single Page Applications](https://github.com/caligrafy/caligrafy-quill/wiki/9.8.2-Routing-for-Single-Page-Applications)
