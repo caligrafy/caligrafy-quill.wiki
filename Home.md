@@ -30,15 +30,15 @@ Caligrafy bridges the power of server-side languages like PHP with the sophistic
 
     ```
 + Run the following code in from the Caligrafy root folder to initialize the framework
-```bash
+    ```bash
 
-php caligrafer.php initialize
+    php caligrafer.php initialize
 
-#or
+    #or
 
-.bin/caligrafer initialize
+    .bin/caligrafer initialize
 
-``` 
+    ``` 
 + You are good to go! If the quick installation does not complete successfully, proceed with the manual installation
 
 ### Manual Installation
