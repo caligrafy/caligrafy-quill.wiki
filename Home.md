@@ -19,13 +19,15 @@ Caligrafy bridges the power of server-side languages like PHP with the sophistic
 ## Requirements
 + PHP > 7.2
 + MySql > 5.6
-+ curl, mbstring, openssl, mcrypt, gd, headers and redirect modules must be enabled in your servers
++ A Apache/MySql/PHP server already installed locally OR Docker
++ Git and Composer
++ curl, mbstring, openssl, mcrypt, gd, bcmath, ext-intl, headers and redirect modules must be enabled in your servers
+
+<br/>
 
 ## Installation
 
-### Quick Installation
-
-<br/>
+### Quick Installation (MAMP/LAMP/XAMP)
 
 > #### ![](https://github.com/caligrafy/caligrafy-quill/blob/master/public/images/resources/play.png) [Installing Caligrafy](https://youtu.be/21Lazd38FfQ)
 >
@@ -41,17 +43,19 @@ Caligrafy bridges the power of server-side languages like PHP with the sophistic
 
     ```
 
++ Start the local Apache server. [Set up a local server](https://github.com/caligrafy/caligrafy-quill/wiki/1.-Getting-Started#build-your-own-local-apachemysqlphp-server-to-run-caligrafy) Or use the [Docker installation](https://github.com/caligrafy/caligrafy-quill?tab=readme-ov-file#using-docker) 
+
 + Run the following code in from the Caligrafy root folder to initialize the framework
 
     ```bash
 
-    php caligrafer.php initialize
+    php caligrafer.php server start
 
     #or
 
-    .bin/caligrafer initialize
+    .bin/caligrafer server start
 
-    ```
+    ``` 
 
     <br />
 
@@ -62,13 +66,17 @@ Caligrafy bridges the power of server-side languages like PHP with the sophistic
     >
 
     <br />
- 
+
++ Add/Modify the following to the .env file if not accurate: `APP_ROOT=<caligrafy root folder. default: caligrafy-quill>`
+
 + You are good to go! If the quick installation does not complete successfully, proceed with the manual installation
 
+**Testing the Installation**
++ You can test if the framework is working by visiting `http://localhost:<server port, default 80>/<caligrafy root folder. default: caligrafy-quill>` in the browser. 
+
+<br />
 
 ### Using Docker
-
-<br/>
 
 > #### ![](https://github.com/caligrafy/caligrafy-quill/blob/master/public/images/resources/play.png) [Installing Caligrafy using Docker](https://youtu.be/33TKktyxto4)
 >
@@ -76,11 +84,13 @@ Caligrafy bridges the power of server-side languages like PHP with the sophistic
 
 <br/>
 
-Both of the following methods require Docker to be installed on your local machine. With Docker, you no longer need to go through the hassle of having an Apache server installed locally to run PHP and MySQL.
+This method requires Docker to be installed on your local machine. With Docker, you no longer need to go through the hassle of having an Apache server installed locally to run PHP and MySQL.
 
-+ If you have PHP and Composer installed on your machine, it is prefererred that you start with the `Quick installation` first.
++ If you have PHP and Composer installed on your machine, check the `Quick installation`.
 
 + If you don't have Composer then pull the code from github (You can either clone the repo or download the zip file)
+
++ Make sure Docker is installed and is running on your machine
 
 + Run the following code from the Caligrafy root folder to start the Caligrafy server
 
@@ -94,19 +104,20 @@ Both of the following methods require Docker to be installed on your local machi
 
     ``` 
 
-+ Once started, you can access the website locally via `http://localhost:8080`
++ Add/Modify the following to the .env file if not accurate: `APP_ROOT=''` (leave blank)
 
 + Run `server stop` instead of `server start` to stop the server at all time
 
+**Testing the Installation**
++ Once started, you can access the website locally via `http://localhost:8080`
 
-**Database provided in Docker**
-
+**Testing the Database provided in Docker**
 + In both commands, a `phpmyadmin` instance  has been added and can be accessible at `http://localhost:8077/`
-
 + This is a web client for MySQL. It will allow you easy access to your Database.
      - Username: `root`
      - Password: `root`
-
+    
+    
 
 ### Manual Installation
 + Pull the code from github (You can either clone the repo or download the zip file)
@@ -128,6 +139,7 @@ Both of the following methods require Docker to be installed on your local machi
 > For more advanced installation, check the documentation [here](https://github.com/caligrafy/caligrafy-quill/wiki/1.-Getting-Started)
 
 <br />
+
 
 ## Why Caligrafy
 
@@ -273,6 +285,7 @@ Caligrafy provides easy ways to include Artificial Intelligence and Machine Lear
 3. [Machine Learning](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.3-Machine-Learning)
 4. [OpenAI: ChatGPT, GPTs, DALL.E](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.4-OpenAI:-ChatGPT,-GPTs,-DALL.E)
 5. [OpenAI: Assistants](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.5-Open-AI:-Assistants)
+6. [Open Source Agents (llama, Mistral, etc.)](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.6-Open-Source-Agents-(llama,-Mistral-etc.))
     
 ## Learn Caligrafy
 
