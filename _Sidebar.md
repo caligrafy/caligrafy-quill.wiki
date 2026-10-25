@@ -85,4 +85,10 @@
 5. [OpenAI: Assistants](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.5-Open-AI:-Assistants)
 6. [Open Source Agents (llama, Mistral, etc.](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.6-Open-Source-Agents-(llama,-Mistral-etc.))
 
+## Caligrafy and Claude
 
+1. [Claude Code Plugin](https://github.com/caligrafy/caligrafy-quill/wiki/10.-Claude-Code-Plugin)
+    > + [What the plugin gives Claude](https://github.com/caligrafy/caligrafy-quill/wiki/10.-Claude-Code-Plugin#whatyouget)
+    > + [Installing the plugin](https://github.com/caligrafy/caligrafy-quill/wiki/10.-Claude-Code-Plugin#install)
+    > + [Commands](https://github.com/caligrafy/caligrafy-quill/wiki/10.-Claude-Code-Plugin#commands)
+    > + [The caligrafy-reviewer agent](https://github.com/caligrafy/caligrafy-quill/wiki/10.-Claude-Code-Plugin#reviewer)

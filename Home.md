@@ -16,6 +16,14 @@ Caligrafy bridges the power of server-side languages like PHP with the sophistic
 <br/>
 
 
+## 🎉 New release: Claude + Caligrafy Quill
+
+Caligrafy Quill now ships with its own **[Claude Code](https://code.claude.com) plugin**. Open a Quill project in Claude Code and Claude knows the framework inside out: the complete documentation, a source-verified API reference, known gotchas, scaffolding commands (`/caligrafy-quill:new-resource`, `/caligrafy-quill:new-app`, `/caligrafy-quill:server`, `/caligrafy-quill:db`) and a `caligrafy-reviewer` agent.
+
+> [Learn how to install and use the Claude Code plugin](https://github.com/caligrafy/caligrafy-quill/wiki/10.-Claude-Code-Plugin)
+
+<br/>
+
 ## Requirements
 + PHP > 7.2
 + MySql > 5.6
@@ -286,6 +294,12 @@ Caligrafy provides easy ways to include Artificial Intelligence and Machine Lear
 4. [OpenAI: ChatGPT, GPTs, DALL.E](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.4-OpenAI:-ChatGPT,-GPTs,-DALL.E)
 5. [OpenAI: Assistants](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.5-Open-AI:-Assistants)
 6. [Open Source Agents (llama, Mistral, etc.)](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.6-Open-Source-Agents-(llama,-Mistral-etc.))
+    
+### Caligrafy and Claude
+
+Caligrafy Quill ships with a Claude Code plugin that gives Claude complete knowledge of the framework, along with scaffolding, server, database and code review tools.
+
+1. [Claude Code Plugin](https://github.com/caligrafy/caligrafy-quill/wiki/10.-Claude-Code-Plugin)
     
 ## Learn Caligrafy
 
