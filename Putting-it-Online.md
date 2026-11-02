@@ -89,6 +89,25 @@ The database settings and the keys of the app are written for you, and your sett
 
 <br/>
 
+## <a name="marketplace"></a>Selling your app on the marketplace
+
+An app online on Caligrafy Cloud can be offered on the [marketplace of caligrafy.com](https://caligrafy.com/marketplace):
+Caligrafy sells a prompt that recreates it with Caligrafy and Claude Code, and you earn 25% of every sale.
+
+1. On the app's page in the App console (deploy.caligrafy.com), **Marketplace**: say where we pay you (your country;
+   wire details where Stripe does not pay out), then **Offer it to the marketplace**.
+2. In Claude Code, in the app's folder, run the marketplace skill. It reads the whole code, runs the app on your
+   computer and walks through it to screenshot its key features (5 at most), writes the title, the description, the
+   prompt that recreates the app and an estimated price window in one private file, `.caligrafy/marketplace.json`
+   (ignored by git), then sends it to Caligrafy and redeploys the app. It takes a while, often 15 to 30 minutes.
+   ```
+   /caligrafy-quill:marketplace myapp
+   ```
+   Without Claude Code, write the file yourself and send it: `php caligrafer.php cloud submit myapp`.
+3. Caligrafy reviews the listing, sets the final price and publishes it, or turns it down with a reason (offer it
+   again after the changes). Published apps on caligrafy.com shows its sales and your earnings: get paid from 50 USD,
+   once a month, 14 days after each sale.
+
 ## <a name="ownserver"></a>Your own server
 
 The same image runs on any host that builds a Dockerfile and lets you give it a file and a database:
