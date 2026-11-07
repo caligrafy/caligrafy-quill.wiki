@@ -1,5 +1,3 @@
-![Caligrafy: Describe it. Approve it. Ship it.](https://github.com/caligrafy/caligrafy-quill/blob/master/public/images/resources/describe-approve-ship-banner.png)
-
 Caligrafy Quill **2.14.0** runs your capabilities on a timer, with no page open: **scheduled jobs**.
 
 <br/>

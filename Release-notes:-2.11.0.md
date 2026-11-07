@@ -1,5 +1,3 @@
-![Caligrafy: Build Once, Experience Everywhere](https://github.com/caligrafy/caligrafy-quill/blob/master/public/images/resources/build-once-banner.png)
-
 Caligrafy Quill **2.11.0** gives every page Caligrafy makes for you a new look, and fixes Stripe Checkout on new Stripe accounts. Existing pages keep working. The full list is in the [changelog](https://github.com/caligrafy/caligrafy-quill/blob/master/CHANGELOG.md).
 
 <br/>

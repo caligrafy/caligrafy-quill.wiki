@@ -1,5 +1,3 @@
-![Caligrafy: Describe it. Approve it. Ship it.](https://github.com/caligrafy/caligrafy-quill/blob/master/public/images/resources/describe-approve-ship-banner.png)
-
 Caligrafy Quill **2.17.0** serves pages faster: compiled views are kept between requests.
 
 <br/>

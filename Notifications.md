@@ -1,5 +1,3 @@
-![Caligrafy: Describe it. Approve it. Ship it.](https://github.com/caligrafy/caligrafy-quill/blob/master/public/images/resources/describe-approve-ship-banner.png)
-
 **Notifications** reach your users when none of your pages are open: a price that hit its target, a booking
 tomorrow, an order shipped. One call sends the message on every channel the user turned on: **web push** (a
 notification on their phone or computer, browser closed) and **email** (a confirmed address). Since 2.15.0.

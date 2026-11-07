@@ -1,5 +1,3 @@
-![Caligrafy: Describe it. Approve it. Ship it.](https://github.com/caligrafy/caligrafy-quill/blob/master/public/images/resources/describe-approve-ship-banner.png)
-
 The **cache** keeps a value for a while, so that slow work (a call to another service, a heavy query, a computed
 report) is done once and read many times. Since 2.18.0.
 
