@@ -3,6 +3,8 @@ sent as `Authorization: Bearer cq_...`. A token has a name, **scopes** (what it 
 user it acts for) and an expiry. It is shown once, only its SHA-256 hash is kept, and it can be revoked on its own.
 REST, MCP, the JS client outside the browser and `php caligrafer.php call --token` all take it. Since 2.1.0.
 
+**Since 2.26.0** a capability's name is a valid scope (`php caligrafer.php token create ci --scopes create_book`): a write capability declared without a `scope` needs it, or `*`.
+
 <br/>
 
 ## With Claude

@@ -2,6 +2,8 @@ Every Caligrafy project has a **production image**: the `Dockerfile` at its root
 host that builds from a Dockerfile use it as it is. This page says what is in it, what is left out, what runs when it
 starts, and what the container needs from the host. Since 2.4.0.
 
+**Since 2.26.0** the image starts with `docker/production/start.sh`: it sizes Apache to the container (`PHP_PROCESSES`), turns keep-alive off, keeps database connections, preloads the framework, compiles the views, keeps public answers in memory and can run the async server (`ASYNC=on`). Every setting is on [performance and deployment](https://github.com/caligrafy/caligrafy-quill/wiki/Performance-and-Deployment).
+
 > `docker/Dockerfile` is another file: the development image of `docker-compose.yaml` (the `dev-box` and `scheduler`
 > containers).
 

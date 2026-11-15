@@ -1,5 +1,7 @@
 **Caligrafer** is the command line tool of Caligrafy: `caligrafer.php` at the root of every project, and the shell launcher `.bin/caligrafer`. It sets a project up, creates capabilities and client apps, runs SQL and migrations, manages the tokens of programs and AI agents, runs jobs and tests, checks the project, updates it, and puts it online. This page lists every command, with the usage text the command prints.
 
+**Since 2.26.0**: `php caligrafer.php add <payments | ai | push | passkeys | snap | async | facedetect>` (an optional feature's SDK or files), `optimize` (every view compiled and the class map built, as the production image does at start) and `async <check | start>` (the experimental async server).
+
 <br/>
 
 ## With Claude

@@ -4,6 +4,8 @@ queries (the N+1 problem); `with('author')` runs two: one for the books, one for
 (`WHERE id IN (...)`). `withCount()` adds a count per row in one `GROUP BY` query. While you develop, Caligrafy warns
 you when the same query runs 10 times in a request. Since 2.19.0.
 
+**Since 2.26.0** a relation method called on one of several rows read by a query throws `[ERROR 2004] Lazy loading prevented` in development (a warning in production): load the relation with `with()` and read it as a property. `$book->lazy()->author()` or `#[Caligrafy\Lazy]` on the method allow a call that is meant; `STRICT_RELATIONS=false` makes it a warning.
+
 ```php
 $books   = Book::with('author', ['tags' => ['pivot' => true]])->get();   // author: a row or null; tags: a list
 $authors = Author::withCount('books')->get();                            // books_count on each

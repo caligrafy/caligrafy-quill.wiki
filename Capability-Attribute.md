@@ -3,6 +3,8 @@ A **capability** is a class of `application/services/` that extends `Caligrafy\S
 channels treat it. This page lists every option; each one has a page of its own. Since 2.1.0 (`webOnly` 2.21.0,
 `async` 2.23.0).
 
+**Since 2.26.0**: `cache: <seconds>` (with `readOnly: true` and `public: true`: a visitor's answer may be kept by shared caches, see [performance](https://github.com/caligrafy/caligrafy-quill/wiki/Performance-and-Deployment)); and an empty `scope` on a write capability means a token needs the scope named after the capability, or `*`.
+
 <br/>
 
 ## With Claude

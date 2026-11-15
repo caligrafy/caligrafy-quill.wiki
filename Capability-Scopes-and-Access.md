@@ -2,6 +2,8 @@ Three options of `#[Capability(...)]` say who may call a capability: `public`, `
 once, in `Capabilities::call()`, for every channel: a page, a form, REST, the JS client, an agent over MCP, the command
 line and the jobs all get the same answer. Since 2.1.0.
 
+**Since 2.26.0** an empty `scope` on a write capability (not `readOnly`, not `public`) means a token needs the scope named after the capability (`create_book`) or `*`; `resource:*` does not cover it. Signed-in people and the command line are unchanged. `php caligrafer.php doctor` lists such capabilities; `TOKEN_DEFAULT_SCOPES=false` (deprecated) restores the old rule.
+
 <br/>
 
 ## With Claude
