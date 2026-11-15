@@ -93,6 +93,13 @@ then keeps every class that extends `Service`, is not abstract and carries the a
 same name stop the registry with a `LogicException` naming both. A class outside `application/services/` (a package, a
 test) is added with `Capabilities::register(MyService::class)`.
 
+Since 2.26.1, with the class map, the registry is also kept in a file next to the class map (in the system's
+temporary folder): a call by name (REST, MCP, the JS client, `Capabilities::call()`) reads it and loads only the file
+of the capability it calls, instead of finding and reading every service on every request. It is out of date as soon
+as the class map is (a file of `application/` added, removed or edited, found at once while you develop, within a
+minute with `APP_ENV=production`) or a file of `framework/services/` changes. A name it does not have (a class
+declared elsewhere, registered by hand) builds the registry as before; `CLASS_MAP=false` keeps no file.
+
 Reference: [`Capability`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Capabilities#capability),
 [`Capabilities::all()`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Capabilities#capabilities-all),
 [`Capabilities::register()`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Capabilities#capabilities-register).
