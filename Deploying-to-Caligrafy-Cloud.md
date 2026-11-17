@@ -148,6 +148,12 @@ password you share (off by default). Each browser types it once, for 30 days. Wh
 `[password protected]`. Locking or unlocking restarts the app (2 to 5 minutes). Offering the app to the marketplace
 removes the password for good ([Selling your app](https://github.com/caligrafy/caligrafy-quill/wiki/Putting-it-Online#marketplace)).
 
+**On the marketplace: 15-minute trials.** Once its listing is published, visitors try the app for 15 minutes (one try
+per browser without an account, 3 per account, then the app's page on caligrafy.com with its Buy panel open). Its
+owner, its maker, its buyers and the administrators are never limited. The limit applies to everyone else who opens
+the app, its own users included (G172): an app people really use belongs on the marketplace only if that is what you
+want for them. Webhooks, REST clients and agents are not limited.
+
 <br/>
 
 ## Common mistakes
