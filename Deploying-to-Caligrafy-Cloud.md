@@ -95,6 +95,12 @@ docker compose exec dev-box php caligrafer.php cloud secret list bookshelf
 
 Each one is stored encrypted, never shown again, and applied at the next deploy.
 
+**Email works out of the box.** An app with no `MAIL_HOST` of its own sends through Caligrafy Cloud's mail, from
+`<name>-app@caligrafy.com` with the app's name as the sender: sign-up confirmations, password resets, notifications and
+the emails of its jobs. Its page on Caligrafy Cloud says so under *Settings*. To send from your own domain, set
+`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` with `cloud secret set`: your own mail
+then replaces Caligrafy Cloud's entirely.
+
 **7. Deploy.**
 
 ```bash
@@ -136,6 +142,7 @@ docker compose exec dev-box php caligrafer.php cloud extend bookshelf month   # 
 | When the time ends | the app is paused (its address shows a paused page) and you get an email; its data is kept 7 days, then deleted |
 | Limits | 5 apps per account, 256 MB of memory and a quarter of a CPU per app |
 | Settings | `.env` written by Cloud, with your `cloud secret` values; yours cannot replace the database settings and keys |
+| Email | sent through Caligrafy Cloud from `<name>-app@caligrafy.com`, unless you set your own `MAIL_HOST` |
 | Scheduled jobs | read at each deploy from the `caligrafy-schedule` line of the deploy step; `cloud jobs` shows them |
 | Sign-in for the command line | `.caligrafy/cloud.json`, or `CALIGRAFY_CLOUD_TOKEN`; `CALIGRAFY_CLOUD_URL` for another service |
 | AI agents | `https://deploy.caligrafy.com/mcp` with a token of the dashboard (*Command line and AI agents*): list, deploy and extend your apps |
