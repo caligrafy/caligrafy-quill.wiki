@@ -99,7 +99,8 @@ Each one is stored encrypted, never shown again, and applied at the next deploy.
 `<name>-app@caligrafy.com` with the app's name as the sender: sign-up confirmations, password resets, notifications and
 the emails of its jobs. Its page on Caligrafy Cloud says so under *Settings*. To send from your own domain, set
 `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` with `cloud secret set`: your own mail
-then replaces Caligrafy Cloud's entirely.
+then replaces Caligrafy Cloud's entirely. Cloud's mail comes with a limit of emails per hour for each app
+(`MAIL_RATE_PER_HOUR`, Caligrafy Quill 2.30.0+), so that one app cannot stop email for the others.
 
 **7. Deploy.**
 
