@@ -92,6 +92,7 @@ Reference: [`Client::generate()`](https://github.com/caligrafy/caligrafy-quill/w
 ## Common mistakes
 
 + **Forgetting `php caligrafer.php client` after a change**: the Vue app calls the old functions.
++ **A page of your own layout importing the client without the import map**: after `client` writes a new `capabilities.js`, a browser that kept the old one stops the page's script with "does not provide an export named ...". Caligrafy's layouts print `!= importmap()` (2.33.0); add it to the head of a layout of your own.
 + **A write over the session without `X-CSRF-Token`** (G54): 403. The client sends it; hand-written calls must too.
 + **A token or a key in a page or a Vue bundle**: browser code uses the session; tokens are for programs.
 + **The legacy API key in a client page** (G27, G50): while `LEGACY_API_KEY` is on, client pages get the key. Call
