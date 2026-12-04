@@ -1,6 +1,7 @@
 A capability is the one place where your app's rules live, so it is the first thing to test. A test calls it the way
 a page, REST, the JS client or an agent does, with its permission checks, its validation and its audit, as a user, a
-visitor, a token or the command line, and checks what it answers or how it refuses. Since 2.18.0.
+visitor, a token or the command line, and checks what it answers or how it refuses. Testing capabilities works since
+2.18.0.
 
 <br/>
 
@@ -13,7 +14,7 @@ visitor, a token or the command line, and checks what it answers or how it refus
 Claude runs `php caligrafer.php test make <Name>`, fills `tests/<Name>Test.php` with `$this->call(...)` and
 `$this->assertCapabilityFails(...)`, and runs `php caligrafer.php test <Name>`.
 
-**Check** before you say OK:
+**Check** these points before you say OK:
 + every refusal the capability can give has its assertion (`invalid`, `unauthenticated`, `forbidden`, `not_found`,
   `conflict`);
 + each test creates the rows it needs;
@@ -23,15 +24,15 @@ Claude runs `php caligrafer.php test make <Name>`, fills `tests/<Name>Test.php` 
 
 ## By hand
 
-The tests run on a database of their own: set it up once as [The test database](https://github.com/caligrafy/caligrafy-quill/wiki/The-Test-Database)
-shows. Then:
+The tests run on a database of their own. Set it up once as [The test database](https://github.com/caligrafy/caligrafy-quill/wiki/The-Test-Database)
+shows, then create a test file:
 
 ```bash
 docker compose exec dev-box php caligrafer.php test make Bookshelf
 ```
 
-and make `tests/BookshelfTest.php` call the capabilities of the Bookshelf (`create_book` needs someone signed in or a
-token, `delete_book` has `level: 1`, `get_book` is public):
+Then make `tests/BookshelfTest.php` call the capabilities of the Bookshelf. Here `create_book` needs someone signed in
+or a token, `delete_book` has `level: 1`, and `get_book` is public:
 
 ```php
 <?php
@@ -79,20 +80,20 @@ OK (2 tests, 7 assertions)
 
 <br/>
 
-## <a name="as"></a>Who calls: the third argument
+## <a name="as"></a>Who calls, the third argument
 
 `$this->call($capability, $input, $as)` builds the caller from `$as`:
 
 | `$as` | The capability is called by | It may call |
 | --- | --- | --- |
-| `null`, or nothing | the command line (`Context::cli()`) | everything: full access |
+| `null`, or nothing | the command line (`Context::cli()`) | everything, with full access |
 | `'guest'` | a visitor over REST (`Context::guest('rest')`) | only `public: true` capabilities |
 | `$this->user(7)` | the user 7 over REST, level 0 | what a signed-in user of that level may call |
 | `$this->user(7, 1)` | the user 7, level 1 | also the capabilities with `level: 1` |
 | an array or an object | that user (`id`, `permissions` and any attribute the capability reads) | as above |
 | a `Caligrafy\Context` | exactly that context | what it allows |
 
-`$this->user($id = 1, $level = 0, $attributes = [])` is a plain object: `id`, the level under
+`$this->user($id = 1, $level = 0, $attributes = [])` is a plain object. It holds `id`, the level under
 `Context::$levelAttribute` (`permissions` by default), and the attributes you add
 (`$this->user(7, 0, ['username' => 'sam@example.com'])`). It is not read from the `users` table.
 
@@ -122,14 +123,14 @@ This needs the framework tables in the test database (`platform install --env .e
 
 | Kind | Thrown when | Check also |
 | --- | --- | --- |
-| `invalid` | an input breaks a rule of `$rules`, or `ServiceError::invalid([...])` | `$error->fields`: one message per field |
+| `invalid` | an input breaks a rule of `$rules`, or `ServiceError::invalid([...])` | `$error->fields`, one message per field |
 | `unauthenticated` | nobody is signed in and the capability is not public | |
 | `forbidden` | the level or the scope is missing, or `ServiceError::forbidden()` | |
 | `not_found` | `ServiceError::notFound()`, or a capability this caller cannot reach (a web-only one) | `$error->getMessage()` |
-| `conflict` | `ServiceError::conflict('...')`: the input is valid, the state refuses it | `$error->getMessage()` |
+| `conflict` | `ServiceError::conflict('...')`, when the input is valid but the state refuses it | `$error->getMessage()` |
 
-A capability that does not fail makes the test fail with ` <capability> did not fail (expected '<kind>')`; one that
-fails with another kind says which: ` <capability> failed with 'forbidden' (...), not 'invalid'`. What each kind becomes on
+A capability that does not fail makes the test fail with ` <capability> did not fail (expected '<kind>')`. One that
+fails with another kind says which, as in ` <capability> failed with 'forbidden' (...), not 'invalid'`. What each kind becomes on
 each channel is in [`Caligrafy\ServiceError`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Capabilities#serviceerror).
 
 <br/>
@@ -160,7 +161,7 @@ in `caligrafy_jobs` (pushed in this test, since the table is rolled back), and r
 $input = $this->assertQueued('send_welcome_email', fn ($input) => $input['user_id'] === 7);
 ```
 
-The job does not run in the test: call its capability yourself to test what it does
+The job does not run in the test. Call its capability yourself to test what it does
 ([Background jobs](https://github.com/caligrafy/caligrafy-quill/wiki/Background-Jobs#test)).
 
 <br/>
@@ -169,15 +170,15 @@ The job does not run in the test: call its capability yourself to test what it d
 
 | Helper of `Caligrafy\Testing\TestCase` | What it does |
 | --- | --- |
-| `$this->call($capability, $input = [], $as = null)` | calls it through `Capabilities::call()`: checks, validation, audit; returns its answer |
-| `$this->assertCapabilityFails($kind, $capability, $input = [], $as = null)` | the capability refuses with `$kind`; returns the `ServiceError` |
+| `$this->call($capability, $input = [], $as = null)` | calls it through `Capabilities::call()`, with checks, validation and audit, and returns its answer |
+| `$this->assertCapabilityFails($kind, $capability, $input = [], $as = null)` | the capability refuses with `$kind`, and it returns the `ServiceError` |
 | `$this->user($id = 1, $level = 0, $attributes = [])` | a signed-in user for `$as` |
 | `$this->fake($id, $object)` | the container gives `$object` for `$id` in this test |
-| `$this->assertQueued($capability, $where = null)` | a job of the capability is pending; returns its input |
-| `$this->action(...)`, `$this->render(...)` | web-only capabilities and views: [Testing pages, forms and actions](https://github.com/caligrafy/caligrafy-quill/wiki/Testing-Pages-Forms-and-Actions) |
+| `$this->assertQueued($capability, $where = null)` | a job of the capability is pending, and it returns its input |
+| `$this->action(...)`, `$this->render(...)` | web-only capabilities and views, in [Testing pages, forms and actions](https://github.com/caligrafy/caligrafy-quill/wiki/Testing-Pages-Forms-and-Actions) |
 | `protected $transactions = true` | `false` runs the test without a transaction ([The test database](https://github.com/caligrafy/caligrafy-quill/wiki/The-Test-Database)) |
 
-Before each test, the container is reset and booted, the cache's in-memory copies and the query shapes of the N+1
+Before each test, the container is reset and booted, and the cache's in-memory copies and the query shapes of the N+1
 warning are forgotten. The capability registry itself is in the
 [API reference](https://github.com/caligrafy/caligrafy-quill/wiki/API-Capabilities#capabilities-call).
 
@@ -185,13 +186,13 @@ warning are forgotten. The capability registry itself is in the
 
 ## Common mistakes
 
-+ **A test that counts on your rows**: it passes or fails with the data you have. Each test creates its rows.
-+ **`$this->call()` on a web-only capability**: it answers `not_found`, as every other channel does. Use
++ **A test that counts on your rows.** It passes or fails with the data you have. Each test creates its rows.
++ **`$this->call()` on a web-only capability.** It answers `not_found`, as every other channel does. Use
   `$this->action()`.
-+ **A test that reads `$_SESSION` or the request**: a plain capability never does; give the user with `$this->user()`.
-+ **A token without `--user` passes any `level`** (G140): test administrator capabilities with a user of the right level
-  and with a token, both.
-+ **A custom validator of `config.php`** (G141): the tests, like the command line, do not load
++ **A test that reads `$_SESSION` or the request.** A plain capability never does, so give the user with `$this->user()`.
++ **A token without `--user` passes any `level`** (G140). Test administrator capabilities both with a user of the right
+  level and with a token.
++ **A custom validator of `config.php`** (G141). The tests, like the command line, do not load
   `application/config/config.php`.
 
 <br/>

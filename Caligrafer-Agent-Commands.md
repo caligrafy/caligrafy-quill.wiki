@@ -1,5 +1,5 @@
 The **agent commands** of [Caligrafer](https://github.com/caligrafy/caligrafy-quill/wiki/Caligrafer) are for programs
-and AI agents that call your capabilities: `token` creates, lists and revokes personal access tokens, `mcp` serves the
+and AI agents that call your capabilities. `token` creates, lists and revokes personal access tokens, `mcp` serves the
 capabilities to an agent on this computer, and `audit` shows what was called and refused.
 
 <br/>
@@ -14,7 +14,7 @@ connect Claude Code to this app's capabilities
 The `new-capability` skill runs `token create` (and shows the token once, without keeping it), and adds the app to
 Claude Code with `claude mcp add ... php caligrafer.php mcp`.
 
-**Check** before you say OK: `php caligrafer.php token list` shows the token `active` with only the scopes you asked
+**Check** before you say OK. `php caligrafer.php token list` shows the token `active` with only the scopes you asked
 for, and `php caligrafer.php audit` shows the agent's calls.
 
 <br/>
@@ -28,7 +28,7 @@ claude mcp add bookshelf -- docker compose exec -T dev-box php caligrafer.php mc
 docker compose exec dev-box php caligrafer.php audit --limit 20
 ```
 
-(without Docker, drop `docker compose exec dev-box`, and `-T`).
+Without Docker, drop `docker compose exec dev-box` and `-T`.
 
 <br/>
 
@@ -59,11 +59,11 @@ php caligrafer.php token create "Sam's agent" --scopes "books:*" --user 7
 
 | Option | Effect |
 | --- | --- |
-| `--scopes` (required) | `resource:action` values, separated by commas or spaces; `books:*` for every action on books; `*` for everything. A value of another shape is left out; with none left: ` A token needs scopes: --scopes books:read,books:write (or * for everything)` |
-| `--expires <days>` | the token stops working after that many days (at least 1); the line says `, expires <date>` |
-| `--user <id>` | the token acts for that user, so a capability's `level` applies to them and `$context->user` is that user. A user that does not exist: ` There is no user #<id>: no token was created.` |
+| `--scopes` (required) | `resource:action` values, separated by commas or spaces, `books:*` for every action on books, or `*` for everything. A value of another shape is left out, and with none left the command answers ` A token needs scopes: --scopes books:read,books:write (or * for everything)` |
+| `--expires <days>` | the token stops working after that many days (at least 1), and the line says `, expires <date>` |
+| `--user <id>` | the token acts for that user, so a capability's `level` applies to them and `$context->user` is that user. A user that does not exist gives ` There is no user #<id>: no token was created.` |
 
-Only the token's SHA-256 hash is stored: the token itself is printed once. A program sends it as
+Only the token's SHA-256 hash is stored, so the token itself is printed once. A program sends it as
 `Authorization: Bearer cq_...`.
 
 ### `token list`
@@ -73,8 +73,8 @@ Only the token's SHA-256 hash is stored: the token itself is printed once. A pro
  #3    expired  Reporting job                  books:read  user 7  never used
 ```
 
-The number, the state (`active`, `expired` or `revoked`), the name, the scopes, the user it acts for, and when it was
-last used. With none: ` No tokens yet: php caligrafer.php token create <name> --scopes <scopes>`.
+Each line shows the number, the state (`active`, `expired` or `revoked`), the name, the scopes, the user it acts for,
+and when it was last used. With no tokens it prints ` No tokens yet: php caligrafer.php token create <name> --scopes <scopes>`.
 
 ### `token revoke`
 
@@ -86,10 +86,10 @@ php caligrafer.php token revoke 2
  Token #2 revoked
 ```
 
-It takes the number without `#`, and stops the token at once. A number with no active token:
+It takes the number without `#`, and stops the token at once. A number with no active token gives
 ` No active token #<id>`.
 
-Every `token` command needs the database and the framework tables: without them,
+Every `token` command needs the database and the framework tables. Without them it prints
 ` The token table does not exist yet: run php caligrafer.php platform install`. The class behind them is
 [`Caligrafy\Tokens`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Capabilities#tokens).
 
@@ -107,20 +107,20 @@ claude mcp add myapp -- docker compose exec -T dev-box php caligrafer.php mcp   
 CALIGRAFY_TOKEN=cq_... php caligrafer.php mcp                                   # only what the token allows
 ```
 
-+ **The protocol.** One JSON-RPC message per line on standard input, one answer per line on standard output; empty
-  lines are skipped, notifications get no answer. The messages are those of
-  [`Caligrafy\Mcp\Server`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Interfaces#mcp-server): `initialize`,
-  `ping`, `tools/list` and `tools/call`. PHP errors go to standard error, so they never break the stream.
++ **The protocol.** It reads one JSON-RPC message per line on standard input and writes one answer per line on standard
+  output. Empty lines are skipped, and notifications get no answer. The messages are those of
+  [`Caligrafy\Mcp\Server`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Interfaces#mcp-server), which are
+  `initialize`, `ping`, `tools/list` and `tools/call`. PHP errors go to standard error, so they never break the stream.
 + **The tools** are the capabilities, with their input schemas and the hints agents read before acting
   (`readOnlyHint`, `destructiveHint`). A call goes through the same checks, validation and audit as every other
   channel (channel `mcp`).
-+ **Without a token** it has full access, like any script you run, and says so on standard error:
++ **Without a token** it has full access, like any script you run, and says so on standard error with
   `caligrafer mcp: no token, full local access (set CALIGRAFY_TOKEN to limit it)`.
 + **With a token** (`--token <token>`, or `CALIGRAFY_TOKEN`) it sees and calls only what the token's scopes allow. It
   needs the database (`caligrafer mcp: A token needs the database: set DB_ACTIVATE=true`), and a token that is unknown,
   revoked or expired stops it with exit code `1`.
-+ **Agents on another computer** reach the application over HTTP: `Route::mcp('/mcp')` and a token. See
-  [AI agents: MCP](https://github.com/caligrafy/caligrafy-quill/wiki/11.-Build-Once:-Services,-Capabilities-and-MCP#mcp).
++ **Agents on another computer** reach the application over HTTP, with `Route::mcp('/mcp')` and a token.
+  [AI agents: MCP](https://github.com/caligrafy/caligrafy-quill/wiki/11.-Build-Once:-Services,-Capabilities-and-MCP#mcp) explains how.
 
 <br/>
 
@@ -149,25 +149,25 @@ php caligrafer.php audit --capability create_book --limit 200
 | capability | its name |
 | outcome | `ok`, `invalid`, `unauthenticated`, `forbidden`, `not_found`, `conflict` or `error`, and a short detail |
 
-Every call that changes data and every refusal is recorded; a successful read is not, and inputs never are. With no
-rows: ` The audit log is empty (or php caligrafer.php platform install was not run)`. The class behind it is
+Every call that changes data and every refusal is recorded. A successful read is not, and inputs never are. With no
+rows it prints ` The audit log is empty (or php caligrafer.php platform install was not run)`. The class behind it is
 [`Caligrafy\Audit`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Capabilities#audit).
 
 <br/>
 
 ## Common mistakes
 
-+ **`token revoke #2`** (G77): `#2` is read as `0` and nothing is revoked (` No active token #0`). Write
++ **`token revoke #2`** (G77). `#2` is read as `0` and nothing is revoked (` No active token #0`). Write
   `token revoke 2`.
-+ **Tokens for an app online** (G79): an app on Caligrafy Cloud or your own server has no shell for `token create`.
-  Give the app a page where signed-in people create their own tokens (a capability that calls `Tokens::create()` and
-  refuses token contexts).
-+ **A wrong token is a visitor** (G140): REST treats an unknown, revoked or expired `Bearer` token as no token, so a
-  public capability still answers `200` (MCP over HTTP answers `401`). Check with `token list` that it is `active`.
-+ **A token without `--user` passes any `level`** (G140): the level is a check on people. Keep the scopes of
++ **Tokens for an app online** (G79). An app on Caligrafy Cloud or your own server has no shell for `token create`.
+  Give the app a page where signed-in people create their own tokens, with a capability that calls `Tokens::create()`
+  and refuses token contexts.
++ **A wrong token is a visitor** (G140). REST treats an unknown, revoked or expired `Bearer` token as no token, so a
+  public capability still answers `200`, while MCP over HTTP answers `401`. Check with `token list` that it is `active`.
++ **A token without `--user` passes any `level`** (G140), because the level is a check on people. Keep the scopes of
   administrator capabilities off application tokens, or check the person in `handle()`.
-+ **`mcp` with full access for an agent you do not control**: give it `CALIGRAFY_TOKEN` with the scopes it needs.
-+ **A scope with a typo**: `--scopes book:read` creates a token for `book:read`, which no `books:read` capability
++ **`mcp` with full access for an agent you do not control.** Give it `CALIGRAFY_TOKEN` with the scopes it needs.
++ **A scope with a typo.** `--scopes book:read` creates a token for `book:read`, which no `books:read` capability
   accepts. Read the scopes `token create` prints.
 
 <br/>

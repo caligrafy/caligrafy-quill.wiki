@@ -1,10 +1,11 @@
-Pages, forms, downloads and web-only actions are thin in Caligrafy: a declared route hands the request to a capability
-and renders, redirects or sends what it answers. So a test checks the two parts on their own: the **capability** that
-does the work, and the **view** or the **answer** the browser gets. This page shows how, with the helpers that
+Pages, forms, downloads and web-only actions are thin in Caligrafy. A declared route hands the request to a capability
+and renders, redirects or sends what it answers. So a test checks the two parts on their own, the **capability** that
+does the work and the **view** or the **answer** the browser gets. This page shows how, with the helpers that
 `Caligrafy\Testing\TestCase` really has. Since 2.18.0 (`action()` since 2.21.0).
 
-> `TestCase` sends no HTTP request: there is no `get('/books')` helper. What a route adds (the sign-in redirect, the CSRF
-> check, the flash messages) is the framework's, tested by its own QA suite; check your wiring once in the browser.
+> `TestCase` sends no HTTP request, so there is no `get('/books')` helper. What a route adds (the sign-in redirect, the
+> CSRF check, the flash messages) belongs to the framework and is tested by its own QA suite. Check your wiring once in
+> the browser.
 
 <br/>
 
@@ -14,25 +15,25 @@ does the work, and the **view** or the **answer** the browser gets. This page sh
 /caligrafy-quill:new-capability write the tests of the book page: get_book as a guest, then the view with its data
 ```
 
-**Check** before you say OK: the test renders the view with the same data the page's `data` option gives it, and
-`php caligrafer.php test` ends with `OK (...)`.
+**Check** before you say OK that the test renders the view with the same data the page's `data` option gives it, and
+that `php caligrafer.php test` ends with `OK (...)`.
 
 <br/>
 
 ## By hand
 
-The database of the tests is set up once: [The test database](https://github.com/caligrafy/caligrafy-quill/wiki/The-Test-Database).
+The database of the tests is set up once, as [The test database](https://github.com/caligrafy/caligrafy-quill/wiki/The-Test-Database) explains.
 
 <br/>
 
-## <a name="page"></a>A page: `Route::page`
+## <a name="page"></a>A page with `Route::page`
 
 ```php
 Route::page('/books/{id}', 'Bookshelf/book', ['data' => ['book' => 'get_book', 'authors' => 'list_authors']]);
 ```
 
 The page calls `get_book` and `list_authors` as the visitor, then renders `application/views/Bookshelf/book.pug` with
-`book` and `authors`. Test the same two steps:
+`book` and `authors`. Test the same two steps.
 
 ```php
 public function testTheBookPage(): void
@@ -53,19 +54,19 @@ public function testTheBookPage(): void
 
 + `$this->render($view, $data)` returns the HTML of `application/views/<view>.pug`, as `View::display()` prints it.
 + On a real page the view also gets `authorized` (`true` when someone is signed in) and `user` (`id`, `username`,
-  `permissions`) from the page controller, and the route's variables. A view that reads them needs them in `$data`:
-  `$this->render('Bookshelf/book', $data + ['authorized' => false, 'user' => null])`.
+  `permissions`) from the page controller, and the route's variables. A view that reads them needs them in `$data`, as
+  in `$this->render('Bookshelf/book', $data + ['authorized' => false, 'user' => null])`.
 
 <br/>
 
-## <a name="form"></a>A form: `Route::form`
+## <a name="form"></a>A form with `Route::form`
 
 ```php
 Route::form('/books', 'create_book', ['success' => '/books/{id}', 'flash' => 'Book added']);
 ```
 
 `Route::form` gives the capability the form's inputs and the route variables, as the person who sent it. Test the
-capability with what the form sends (strings, as a form posts them), as the person who sends it:
+capability with what the form sends (strings, as a form posts them), as the person who sends it.
 
 ```php
 private function author(): int
@@ -83,18 +84,18 @@ public function testTheBookForm(): void
 }
 ```
 
-What the form then does with the answer, by kind, is the route's: `invalid` and `conflict` go back with `errors()`,
-`old()` and `flash('error')`, `unauthenticated` goes to the sign-in page. Test the view's error state with `render()`
+What the form then does with the answer, by kind, is up to the route. `invalid` and `conflict` go back with `errors()`,
+`old()` and `flash('error')`, and `unauthenticated` goes to the sign-in page. Test the view's error state with `render()`
 and the data the view reads. The options are on
 [Declarative routes](https://github.com/caligrafy/caligrafy-quill/wiki/Declarative-Routes#form).
 
 <br/>
 
-## <a name="download"></a>A download: `Route::download`
+## <a name="download"></a>A download with `Route::download`
 
 `Route::download('/books.csv', 'list_books', ['as' => 'csv'])` sends the result of a read-only capability as a file. The
 file is made by public functions of [`Caligrafy\Download`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Routing#download),
-so a test can make the same CSV:
+so a test can make the same CSV.
 
 ```php
 use Caligrafy\Download;
@@ -108,19 +109,19 @@ public function testTheCatalogExport(): void
 }
 ```
 
-`Download::rows()` takes what the capability returns (a list, one row, a page of `paginate()`), `Download::csv()` writes
-RFC 4180 lines with CRLF; its arguments are the `bom`, `formulas` and `columns` options of the route.
+`Download::rows()` takes what the capability returns (a list, one row, a page of `paginate()`), and `Download::csv()`
+writes RFC 4180 lines with CRLF. Its arguments are the `bom`, `formulas` and `columns` options of the route.
 
 <br/>
 
-## <a name="action"></a>A web-only capability: `Route::action`
+## <a name="action"></a>A web-only capability with `Route::action`
 
-A capability declared `webOnly: true` answers only `Route::action`: `$this->call()` gets `not_found`, as every other
-channel. `$this->action($capability, $input, $as)` calls it as `Route::action` does, and returns what it answered: a
-[`Caligrafy\Web`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Routing#web), or plain data.
+A capability declared `webOnly: true` answers only `Route::action`, so `$this->call()` gets `not_found`, as every other
+channel does. `$this->action($capability, $input, $as)` calls it as `Route::action` does, and returns what it answered,
+a [`Caligrafy\Web`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Routing#web) or plain data.
 
 `open_author_books` of [Declarative routes](https://github.com/caligrafy/caligrafy-quill/wiki/Declarative-Routes#action)
-redirects to the book when an author has one, and shows the list otherwise:
+redirects to the book when an author has one, and shows the list otherwise.
 
 ```php
 public function testAnAuthorWithOneBookOpensIt(): void
@@ -138,16 +139,16 @@ public function testAnAuthorWithOneBookOpensIt(): void
 
 `->describe()` gives `type` (`view`, `redirect`, `json` or `text`), `target` (the view, or where a redirect goes),
 `data`, `status` and `headers`.
-`action()` runs `handle()` without a request: a capability that calls `request()`, reads the session or signs someone
+`action()` runs `handle()` without a request. A capability that calls `request()`, reads the session or signs someone
 in is tested through the plain capabilities it calls, and in the browser.
 
 <br/>
 
 ## <a name="snap"></a>Snap Cards and the assistant
 
-Snap's capabilities are capabilities: the tables must be in the test database (`platform install` on it). The
-assistant's planner is faked with `Caligrafy\Snap\Planner::$transport`, a function that gets the request and returns
-the model's answer:
+Snap's capabilities are capabilities like any other, so their tables must be in the test database (`platform install`
+on it). The assistant's planner is faked with `Caligrafy\Snap\Planner::$transport`, a function that gets the request and
+returns the model's answer.
 
 ```php
 Caligrafy\Snap\Planner::$transport = function (array $request) {
@@ -165,11 +166,12 @@ The designed cards have their own, `Caligrafy\Snap\Designer::$transport`, or kee
 
 ## Common mistakes
 
-+ **Testing the HTML of a whole page for a rule**: the rule is in the capability. Assert it there; keep `render()` for
-  what the view shows.
-+ **A view that reads `user` or `authorized` fails in a test**: give them in `$data`, as the page controller does.
-+ **`$this->call()` on a web-only capability**: `not_found`. Use `$this->action()`.
-+ **Form values as numbers**: a form sends strings. Test with strings when the rules must accept them.
++ **Testing the HTML of a whole page for a rule.** The rule is in the capability, so assert it there and keep
+  `render()` for what the view shows.
++ **A view that reads `user` or `authorized` fails in a test.** Give them in `$data`, as the page controller does.
++ **`$this->call()` on a web-only capability** answers `not_found`. Use `$this->action()`.
++ **Form values as numbers.** A form sends strings, so test with strings when the rules must accept them.
+
 
 <br/>
 

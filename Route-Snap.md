@@ -1,8 +1,8 @@
-# Snap Cards and the assistant: `Route::snap`
+# Snap Cards and the assistant with `Route::snap`
 
-`Route::snap($options)` declares, in one line of `web.php`, every capability of the app as a card and an assistant that
-answers with them. Since 2.23.0. This page is about the declaration; what people get, the card types, card views and
-hints are in [Snap Cards and the assistant](https://github.com/caligrafy/caligrafy-quill/wiki/Snap-Cards-and-the-Assistant).
+`Route::snap($options)` turns every capability of the app into a card and adds an assistant that answers with those
+cards, all in one line of `web.php`. It exists since 2.23.0. This page covers the declaration. What people get, the card
+types, the card views and the hints are described in [Snap Cards and the assistant](https://github.com/caligrafy/caligrafy-quill/wiki/Snap-Cards-and-the-Assistant).
 
 ```php
 Auth::authentication('User', 'users');
@@ -17,33 +17,33 @@ Route::snap();
 "Add Snap Cards and the assistant to the app."
 ```
 
-**Check** before you say OK:
-+ `Route::snap();` is below `Auth::authentication(...)`;
-+ `php caligrafer.php snap install` was run (the `caligrafy_snap_*` tables);
+**Check** these points before you say OK:
++ `Route::snap();` is below `Auth::authentication(...)`.
++ `php caligrafer.php snap install` was run, which creates the `caligrafy_snap_*` tables.
 + `/assistant` opens for a signed-in person and `/snap` lists the cards.
 
 <br/>
 
 ## By hand
 
-1. **One line** in `application/config/routing/web.php`, after `Auth::authentication(...)`:
+1. **Add one line** to `application/config/routing/web.php`, after `Auth::authentication(...)`:
 
    ```php
    Route::snap();
    ```
 
-2. **Its tables, and a starter hints file:**
+2. **Create its tables and a starter hints file.**
 
    ```bash
    php caligrafer.php snap install
    ```
 
-   It creates the `caligrafy_snap_*` tables (they also come with `php caligrafer.php platform install`, and with every
-   deploy) and `application/config/snap.php`, then prints what is ready.
+   It creates the `caligrafy_snap_*` tables and `application/config/snap.php`, then prints what is ready. The tables
+   also come with `php caligrafer.php platform install` and with every deploy.
 
-3. **Open `/assistant`.** The rest is optional: the `queue_work` job for background tasks, the `snap_routines_due` job
-   for routines, and `ANTHROPIC_API_KEY` in `.env` for the assistant's model (without it, the assistant answers from the
-   cards' names).
+3. **Open `/assistant`.** Everything else is optional. The `queue_work` job runs background tasks, the
+   `snap_routines_due` job runs routines, and `ANTHROPIC_API_KEY` in `.env` gives the assistant its model. Without the
+   key, the assistant answers from the cards' names.
 
 <br/>
 
@@ -59,7 +59,7 @@ Route::snap();
 | `POST /snap/run` | a card sent (`snap_run`, a `Route::action`) |
 | `POST /snap/call/{name}` | the `snap_*` capabilities the pages call, and only them, as the signed-in person |
 
-Changes only ever run from a Confirm the person clicks.
+A change only ever runs when the person clicks Confirm.
 
 <br/>
 
@@ -88,11 +88,11 @@ Route::snap(['assistant' => '/help', 'cards' => '/cards']);
 
 ## Common mistakes
 
-+ **"Snap is almost ready" (503)** on every Snap page: its `caligrafy_snap_*` tables are missing. Run
-  `php caligrafer.php snap install` or `platform install` (after an `update` to 2.23.0, run one of them locally).
-+ **`Route::snap()` without `Auth::authentication(...)` above it**: `/assistant` and `/assistant/noticed` are signed-in
-  pages, and opening them stops with "'signedIn', 'level' and 'visitorsOnly' need Auth::authentication(...) in web.php".
-+ **Expecting `async: true` to change REST or MCP**: `#[Capability(..., async: true)]` only changes Snap, where the
++ **"Snap is almost ready" (503) on every Snap page.** The `caligrafy_snap_*` tables are missing. Run
+  `php caligrafer.php snap install` or `platform install`. After an `update` to 2.23.0, run one of them locally.
++ **`Route::snap()` without `Auth::authentication(...)` above it.** `/assistant` and `/assistant/noticed` are signed-in
+  pages, so opening them stops with "'signedIn', 'level' and 'visitorsOnly' need Auth::authentication(...) in web.php".
++ **Expecting `async: true` to change REST or MCP.** `#[Capability(..., async: true)]` changes only Snap, where the
   card runs in the background as a Track: Task card.
 
 ## Related pages

@@ -1,9 +1,10 @@
-A program or an AI agent proves who it is with a **personal access token**: `cq_<id>_<40 hexadecimal characters>`,
-sent as `Authorization: Bearer cq_...`. A token has a name, **scopes** (what it may do), and optionally an owner (the
-user it acts for) and an expiry. It is shown once, only its SHA-256 hash is kept, and it can be revoked on its own.
-REST, MCP, the JS client outside the browser and `php caligrafer.php call --token` all take it. Since 2.1.0.
+A program or an AI agent proves who it is with a **personal access token**. A token looks like
+`cq_<id>_<40 hexadecimal characters>` and is sent as `Authorization: Bearer cq_...`. It has a name and **scopes**,
+which say what it may do. It can also have an owner, the user it acts for, and an expiry. A token is shown once, only
+its SHA-256 hash is kept, and it can be revoked on its own. REST, MCP, the JS client outside the browser and
+`php caligrafer.php call --token` all take it. Since 2.1.0.
 
-**Since 2.26.0** a capability's name is a valid scope (`php caligrafer.php token create ci --scopes create_book`): a write capability declared without a `scope` needs it, or `*`.
+**Since 2.26.0** a capability's name is a valid scope (`php caligrafer.php token create ci --scopes create_book`). A write capability declared without a `scope` needs it, or `*`.
 
 <br/>
 
@@ -15,14 +16,14 @@ Create a token for my Claude Code on this laptop that can read and write books, 
 
 Claude runs `php caligrafer.php token create` with the scopes, shows the token once, and never writes it in a file.
 
-**Check** before you say OK: `php caligrafer.php token list` shows it `active` with the scopes you asked for.
+**Check** before you say OK. `php caligrafer.php token list` shows it `active` with the scopes you asked for.
 
 <br/>
 
 ## By hand
 
 1. **The framework tables.** `docker compose exec dev-box php caligrafer.php platform install` creates
-   `caligrafy_tokens` (and the other framework tables; safe to run again).
+   `caligrafy_tokens` and the other framework tables. It is safe to run again.
 2. **Create it.**
     ```bash
     docker compose exec dev-box php caligrafer.php token create "Bookshelf agent" --scopes books:read,books:write
@@ -57,9 +58,10 @@ Claude runs `php caligrafer.php token create` with the scopes, shows the token o
  php caligrafer.php token revoke <id>
 ```
 
-+ `--scopes` (required): `resource:action` values separated by commas; `books:*` for every action on books; `*` for everything.
-+ `--user <id>`: the token acts for that user, so a capability's `level` applies to them.
-+ `--expires <days>`: the token stops working after that many days.
++ `--scopes` is required. It takes `resource:action` values separated by commas, `books:*` for every action on books,
+  or `*` for everything.
++ `--user <id>` makes the token act for that user, so a capability's `level` applies to them.
++ `--expires <days>` stops the token after that many days.
 + `token list` shows `#<id>`, `active`, `revoked` or `expired`, the name, the scopes, the owner and the last use, never the
   secret. `token revoke` takes the number alone and stops the token at once.
 
@@ -68,11 +70,13 @@ Claude runs `php caligrafer.php token create` with the scopes, shows the token o
 ## <a name="scopes"></a>Scopes
 
 A scope is `<resource>:<action>` in lowercase (`books:read`, `loans:write`). A capability declares the one it needs with
-`scope: 'books:write'`; a token reaches it when it has that scope, `books:*`, or `*`. A capability with `scope: ''` is
-reached by any token. A token with an owner also needs the owner's level; a token **without** an owner is limited by its
-scopes only. All the rules: [Scopes and access](https://github.com/caligrafy/caligrafy-quill/wiki/Capability-Scopes-and-Access).
+`scope: 'books:write'`, and a token reaches it when it has that scope, `books:*`, or `*`. A capability with `scope: ''`
+is reached by any token. A token with an owner also needs the owner's level, while a token **without** an owner is
+limited by its scopes only. [Scopes and access](https://github.com/caligrafy/caligrafy-quill/wiki/Capability-Scopes-and-Access)
+gives all the rules.
 
-A revoked, expired or unknown token is a visitor: `401` on REST and MCP. A token whose owner was deleted is refused.
+A revoked, expired or unknown token counts as a visitor, which gets `401` on REST and MCP. A token whose owner was
+deleted is refused.
 
 <br/>
 
@@ -89,17 +93,17 @@ Tokens::all();           // the rows, newest first, without their secret
 ```
 
 `Tokens::verify('cq_...')` returns the token row (its scopes as a list) and records its use, or `null`. The expiry is a
-Unix time (or a local `'Y-m-d H:i:s'`, stored as given); a Unix time is stored so that the token never stops early when
-the clocks fall back.
+Unix time, or a local `'Y-m-d H:i:s'` that is stored as given. Prefer a Unix time, so that the token never stops early
+when the clocks fall back.
 
 <br/>
 
 ## <a name="online"></a>Tokens for an application online
 
-An application on Caligrafy Cloud or your own server has no shell for `token create`. Give signed-in people a page that
-creates their own token: a capability that calls `Tokens::create($name, $scopes, $context->user->id, $expiresAt)`, refuses
-when `$context->token !== null` (a token must not create tokens), and a page that shows the token once with the
-`claude mcp add` line.
+An application on Caligrafy Cloud or your own server has no shell for `token create`. Give signed-in people a page
+that creates their own token. It needs a capability that calls `Tokens::create($name, $scopes, $context->user->id, $expiresAt)`
+and refuses when `$context->token !== null`, because a token must not create tokens. It also needs a page that shows
+the token once with the `claude mcp add` line.
 
 Reference: [`Caligrafy\Tokens`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Capabilities#tokens),
 [`Tokens::create()`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Capabilities#tokens-create).
@@ -108,11 +112,11 @@ Reference: [`Caligrafy\Tokens`](https://github.com/caligrafy/caligrafy-quill/wik
 
 ## Common mistakes
 
-+ **`token revoke #2`** (G77): it reads `#2` as 0 and revokes nothing. Use `token revoke 2`.
-+ **No page to create tokens online** (G79): agents cannot connect to a deployed application without one.
-+ **An expiry as a date string near a clock change** (G91): give it as a Unix time (`time() + 86400 * 90`).
-+ **Trusting the level with an application token** (G53): create agent tokens with `--user <id>` when the level matters.
-+ **A token or a key in a page or a Vue bundle**: browser code uses the session; tokens are for programs and agents.
++ **`token revoke #2`** (G77) reads `#2` as 0 and revokes nothing. Use `token revoke 2`.
++ **No page to create tokens online** (G79) means agents cannot connect to a deployed application.
++ **An expiry as a date string near a clock change** (G91) can end the token early. Give it as a Unix time (`time() + 86400 * 90`).
++ **Trusting the level with an application token** (G53) fails. Create agent tokens with `--user <id>` when the level matters.
++ **A token or a key in a page or a Vue bundle** is exposed. Browser code uses the session, and tokens are for programs and agents.
 
 <br/>
 

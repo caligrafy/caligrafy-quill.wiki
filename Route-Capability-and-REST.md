@@ -1,8 +1,9 @@
-# Capability routes: REST, the JS client, MCP, notifications and bots
+# Capability routes for REST, the JS client, MCP, notifications and bots
 
-Five lines of `web.php` serve the capabilities to programs instead of browsers: one capability at one REST address
-(`Route::capability`), all of them for the JS client (`Route::capabilities`), all of them as tools for AI agents
-(`Route::mcp`), and two framework sets of routes, the pages of notification emails (`Route::notifications`) and the data
+A capability is a feature written once in PHP. Five lines of `web.php` serve the capabilities to programs instead of
+browsers. `Route::capability` puts one capability at one REST address, `Route::capabilities` serves all of them to the
+JS client, and `Route::mcp` serves all of them as tools for AI agents. The last two lines add framework sets of routes,
+the pages of notification emails (`Route::notifications`) and the data
 routes of the Watson bot apps (`Route::bots`).
 
 ```php
@@ -23,7 +24,7 @@ Route::bots();                                                 // the data route
 /caligrafy-quill:new-capability create_book books:write: also as POST /api/books, for the JS client, and for AI agents
 ```
 
-**Check** before you say OK:
+**Check** these points before you say OK:
 + each REST route names a capability, never a closure;
 + `Route::mcp` is there when agents should use the app, and a token is created with only the scopes they need;
 + `php caligrafer.php client` was run again after adding or changing a capability.
@@ -42,7 +43,7 @@ Route::bots();                                                 // the data route
 
 <br/>
 
-## <a name="rest"></a>REST: `Route::capability`
+## <a name="rest"></a>REST with `Route::capability`
 
 ```bash
 curl -s http://localhost:8080/api/books/3
@@ -53,33 +54,33 @@ curl -s -X POST -H "Content-Type: application/json" -H "Authorization: Bearer $T
 # {"error":{"code":"invalid","message":"Some of the inputs are invalid","fields":{"author_id":"There is no such author"}}}   422
 ```
 
-+ **Requests**: a JSON body, form fields, or the query string for `GET`. Then the route variables, which win
-  (`/books/3?id=9` gives `id = 3`, 2.21.2).
-+ **Responses**: `200` with `{"data": ...}`, `201` when a `POST` changes data, or `{"error": {"code", "message",
++ **Requests** carry the inputs in a JSON body, form fields, or the query string for `GET`. The route variables come
+  after and win (`/books/3?id=9` gives `id = 3`, 2.21.2).
++ **Responses** are `200` with `{"data": ...}`, `201` when a `POST` changes data, or `{"error": {"code", "message",
   "fields"}}` with `401` (and `WWW-Authenticate: Bearer`), `403`, `404`, `409` or `422`.
-+ **Who calls**: `Authorization: Bearer <token>`, or the session of a signed-in person. A session call that changes data
++ **Who calls** is given by `Authorization: Bearer <token>`, or by the session of a signed-in person. A session call that changes data
   needs the `X-CSRF-Token` header (`403` "Missing or invalid CSRF token" otherwise).
 + A `POST` with neither a token nor `Accept: application/json` is taken for a form and answers `403` `[ERROR 3000]`.
-+ Files: a `file` rule takes the uploaded file ([File uploads](https://github.com/caligrafy/caligrafy-quill/wiki/File-Uploads)).
++ A `file` rule takes an uploaded file ([File uploads](https://github.com/caligrafy/caligrafy-quill/wiki/File-Uploads)).
 
 <br/>
 
-## <a name="client"></a>The JS client: `Route::capabilities`
+## <a name="client"></a>The JS client with `Route::capabilities`
 
 ```bash
 docker compose exec dev-box php caligrafer.php client public/js/capabilities.js
 ```
 
 writes one JavaScript function per capability, calling `/capabilities`. In a page of the app it uses the session (the
-cookie, and the CSRF token it reads once from `GET /capabilities`); from Node or another site, a token:
+cookie, and the CSRF token it reads once from `GET /capabilities`). From Node or another site it uses a token, as in
 `configure({ baseUrl: 'http://localhost:8080', token: process.env.CALIGRAFY_TOKEN })`.
 `GET /capabilities` answers `{"data": [{"name", "description", "scope", "level", "readOnly", "destructive", "public",
-"input"}, ...], "csrf": "<the session's CSRF token>"}`. More:
+"input"}, ...], "csrf": "<the session's CSRF token>"}`. Learn more in
 [The JS client](https://github.com/caligrafy/caligrafy-quill/wiki/11.-Build-Once:-Services,-Capabilities-and-MCP#client).
 
 <br/>
 
-## <a name="mcp"></a>AI agents: `Route::mcp`
+## <a name="mcp"></a>AI agents with `Route::mcp`
 
 Every capability the token allows is a tool, with its description, its input schema and the hints `readOnlyHint` and
 `destructiveHint`. A refused call is a tool result with `"isError": true`, so the agent can correct itself.
@@ -88,8 +89,8 @@ Every capability the token allows is a tool, with its description, its input sch
 claude mcp add --transport http bookshelf http://localhost:8080/mcp --header "Authorization: Bearer cq_..."
 ```
 
-Without a token it answers `401` with `WWW-Authenticate` (2.19.1). MCP addresses skip the form CSRF check: the token is
-the proof. More: [MCP](https://github.com/caligrafy/caligrafy-quill/wiki/11.-Build-Once:-Services,-Capabilities-and-MCP#mcp).
+Without a token it answers `401` with `WWW-Authenticate` (2.19.1). MCP addresses skip the form CSRF check, because the token is
+the proof. Learn more in [MCP](https://github.com/caligrafy/caligrafy-quill/wiki/11.-Build-Once:-Services,-Capabilities-and-MCP#mcp).
 
 <br/>
 
@@ -109,12 +110,12 @@ the proof. More: [MCP](https://github.com/caligrafy/caligrafy-quill/wiki/11.-Bui
 
 ## Common mistakes
 
-+ **A JSON write with the session and no `X-CSRF-Token`**: `403`. The JS client sends it; `fetch()` by hand must too.
-+ **Data work in a closure route** (`Route::post('/x', function () {...})`): it has no permission rules and no CSRF
++ **A JSON write with the session and no `X-CSRF-Token`** answers `403`. The JS client sends the header, and a `fetch()` written by hand must send it too.
++ **Data work in a closure route** (`Route::post('/x', function () {...})`). It has no permission rules and no CSRF
   check for JSON calls. Use `Route::capability`.
-+ **MCP with the legacy API key**: refused (`401`); agents use personal access tokens.
-+ **A `webOnly` capability behind these routes**: it answers "There is no capability"; only `Route::action` reaches it.
-+ **A webhook's capability** is served by these routes too: guard it with `$context->actorType() !== 'webhook'`
++ **MCP with the legacy API key** is refused (`401`), because agents use personal access tokens.
++ **A `webOnly` capability behind these routes** answers "There is no capability", because only `Route::action` reaches it.
++ **A webhook's capability** is served by these routes too, so guard it with `$context->actorType() !== 'webhook'`
   ([Webhooks](https://github.com/caligrafy/caligrafy-quill/wiki/Route-Webhook)).
 
 ## Related pages

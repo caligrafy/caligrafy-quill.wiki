@@ -1,9 +1,9 @@
 A **capability** is a class of `application/services/` that extends `Caligrafy\Service` and carries the attribute
 `#[Capability(...)]`. The attribute says what the capability is called, what it does, who may call it and how the
-channels treat it. This page lists every option; each one has a page of its own. Since 2.1.0 (`webOnly` 2.21.0,
+channels treat it. This page lists every option, and each one has a page of its own. Since 2.1.0 (`webOnly` 2.21.0,
 `async` 2.23.0).
 
-**Since 2.26.0**: `cache: <seconds>` (with `readOnly: true` and `public: true`: a visitor's answer may be kept by shared caches, see [performance](https://github.com/caligrafy/caligrafy-quill/wiki/Performance-and-Deployment)); and an empty `scope` on a write capability means a token needs the scope named after the capability, or `*`.
+**Since 2.26.0**, `cache: <seconds>` lets shared caches keep a visitor's answer, with `readOnly: true` and `public: true` (see [performance](https://github.com/caligrafy/caligrafy-quill/wiki/Performance-and-Deployment)). Also since 2.26.0, an empty `scope` on a write capability means a token needs the scope named after the capability, or `*`.
 
 <br/>
 
@@ -13,10 +13,10 @@ channels treat it. This page lists every option; each one has a page of its own.
 /caligrafy-quill:new-capability delete_book books:write destructive: only administrators (level 1)
 ```
 
-Claude runs `php caligrafer.php service <Folder>/<Name> --scope <scope>` and writes the attribute: a `description`
+Claude runs `php caligrafer.php service <Folder>/<Name> --scope <scope>` and writes the attribute. It gives a `description`
 written for an AI agent, the scope, and `readOnly`, `destructive`, `level` or `public` from what you asked.
 
-**Check** before you say OK: `php caligrafer.php capabilities` lists it with the scope (or `public`) and the flag you
+**Check** before you say OK. `php caligrafer.php capabilities` lists it with the scope (or `public`) and the flag you
 expect (`read`, `writes`, `destroys`).
 
 <br/>
@@ -24,7 +24,7 @@ expect (`read`, `writes`, `destroys`).
 ## By hand
 
 `php caligrafer.php service Bookshelf/DeleteBook --scope books:write` writes the class with its name in snake_case
-(`DeleteBook` becomes `delete_book`). Complete the attribute:
+(`DeleteBook` becomes `delete_book`). Then complete the attribute:
 
 ```php
 <?php
@@ -65,42 +65,42 @@ The arguments of the attribute's constructor, in their order (`framework/core/Ca
 
 | Option | Type, default | What it does | Learn more |
 | --- | --- | --- | --- |
-| `name` | `string`, required | snake_case: a letter, then letters, digits and `_`, 64 characters at most; unique in the application. How REST, MCP, the JS client, the command line and the routes name it. Any other name throws `InvalidArgumentException` | [Calling a capability from code](https://github.com/caligrafy/caligrafy-quill/wiki/How-To-Call-a-Capability-from-Code) |
-| `description` | `string`, `''` | one or two sentences: what it does and what it returns. Agents read it as the tool description | [MCP for AI agents](https://github.com/caligrafy/caligrafy-quill/wiki/MCP-for-AI-Agents) |
-| `scope` | `string`, `''` | the token scope it needs, `resource:action` (`books:write`). `''`: any token | [Scopes and access](https://github.com/caligrafy/caligrafy-quill/wiki/Capability-Scopes-and-Access) |
-| `level` | `int`, `0` | the minimum value of the users' `permissions` column. `0`: anyone signed in | [Scopes and access](https://github.com/caligrafy/caligrafy-quill/wiki/Capability-Scopes-and-Access#level) |
-| `readOnly` | `bool`, `false` | it changes nothing: not audited when it succeeds, can be page data and a download, `readOnlyHint` for agents | [Read-only and destructive](https://github.com/caligrafy/caligrafy-quill/wiki/Read-Only-and-Destructive-Capabilities) |
-| `destructive` | `bool`, `false` | it deletes or overwrites data: `destructiveHint`, agents ask the user first | [Read-only and destructive](https://github.com/caligrafy/caligrafy-quill/wiki/Read-Only-and-Destructive-Capabilities#destructive) |
+| `name` | `string`, required | snake_case, a letter then letters, digits and `_`, 64 characters at most, unique in the application. How REST, MCP, the JS client, the command line and the routes name it. Any other name throws `InvalidArgumentException` | [Calling a capability from code](https://github.com/caligrafy/caligrafy-quill/wiki/How-To-Call-a-Capability-from-Code) |
+| `description` | `string`, `''` | one or two sentences that say what it does and what it returns. Agents read it as the tool description | [MCP for AI agents](https://github.com/caligrafy/caligrafy-quill/wiki/MCP-for-AI-Agents) |
+| `scope` | `string`, `''` | the token scope it needs, `resource:action` (`books:write`). `''` means any token | [Scopes and access](https://github.com/caligrafy/caligrafy-quill/wiki/Capability-Scopes-and-Access) |
+| `level` | `int`, `0` | the minimum value of the users' `permissions` column. `0` means anyone signed in | [Scopes and access](https://github.com/caligrafy/caligrafy-quill/wiki/Capability-Scopes-and-Access#level) |
+| `readOnly` | `bool`, `false` | it changes nothing, so it is not audited when it succeeds, can be page data and a download, `readOnlyHint` for agents | [Read-only and destructive](https://github.com/caligrafy/caligrafy-quill/wiki/Read-Only-and-Destructive-Capabilities) |
+| `destructive` | `bool`, `false` | it deletes or overwrites data, so agents get `destructiveHint` and ask the user first | [Read-only and destructive](https://github.com/caligrafy/caligrafy-quill/wiki/Read-Only-and-Destructive-Capabilities#destructive) |
 | `public` | `bool`, `false` | anyone may call it, without signing in or a token | [Scopes and access](https://github.com/caligrafy/caligrafy-quill/wiki/Capability-Scopes-and-Access#public) |
 | `mcp` | `bool`, `true` | `false` keeps it out of the MCP tools (one only a browser can use, such as a push subscription). REST still reaches it | [MCP for AI agents](https://github.com/caligrafy/caligrafy-quill/wiki/MCP-for-AI-Agents#mcpfalse) |
-| `webOnly` | `bool`, `false` | `true` (2.21.0): only `Route::action()` reaches it; it may read the session and sign people in | [Web-only capabilities](https://github.com/caligrafy/caligrafy-quill/wiki/Web-Only-Capabilities) |
-| `async` | `bool`, `false` | `true` (2.23.0): a slow capability; Snap runs it in the background as a Track card: Task. Other channels call it as before | [Async capabilities](https://github.com/caligrafy/caligrafy-quill/wiki/Async-Capabilities) |
+| `webOnly` | `bool`, `false` | `true` (2.21.0) means only `Route::action()` reaches it, and it may read the session and sign people in | [Web-only capabilities](https://github.com/caligrafy/caligrafy-quill/wiki/Web-Only-Capabilities) |
+| `async` | `bool`, `false` | `true` (2.23.0) marks a slow capability. Snap runs it in the background as a Track card: Task. Other channels call it as before | [Async capabilities](https://github.com/caligrafy/caligrafy-quill/wiki/Async-Capabilities) |
 
-The class itself declares the inputs (`$rules`, `$filters`, `$descriptions`) and `handle()`:
-[Capability inputs](https://github.com/caligrafy/caligrafy-quill/wiki/Capability-Inputs). Its constructor gets what it
+The class itself declares the inputs (`$rules`, `$filters`, `$descriptions`) and `handle()`, as
+[Capability inputs](https://github.com/caligrafy/caligrafy-quill/wiki/Capability-Inputs) explains. Its constructor gets what it
 uses from the [container](https://github.com/caligrafy/caligrafy-quill/wiki/Dependency-Injection).
 
 `php caligrafer.php service <Folder>/<Name> [--scope <scope>] [--read-only]` writes `scope` and `readOnly`. There is no
-flag for `destructive`, `level`, `public`, `mcp`, `webOnly` or `async`: write them in the attribute.
+flag for `destructive`, `level`, `public`, `mcp`, `webOnly` or `async`, so write them in the attribute.
 
 <br/>
 
 ## <a name="registry"></a>How the attribute is found
 
-`Caligrafy\Capabilities::all()` builds the registry once per request: it loads the files of `application/services/`
+`Caligrafy\Capabilities::all()` builds the registry once per request. It loads the files of `application/services/`
 that mention `#[Capability]` (with the class map, 2.18.0) and the framework's own capabilities of `framework/services/`,
 then keeps every class that extends `Service`, is not abstract and carries the attribute. Two classes that declare the
 same name stop the registry with a `LogicException` naming both. A class outside `application/services/` (a package, a
 test) is added with `Capabilities::register(MyService::class)`.
 
 Since 2.26.1, with the class map, the registry is also kept in a file next to the class map (in the system's
-temporary folder): a call by name (REST, MCP, the JS client, `Capabilities::call()`) reads it and loads only the file
+temporary folder). A call by name (REST, MCP, the JS client, `Capabilities::call()`) reads it and loads only the file
 of the capability it calls, instead of finding and reading every service on every request. It is out of date as soon
 as the class map is (a file of `application/` added, removed or edited, found at once while you develop, within a
 minute with `APP_ENV=production`) or a file of `framework/services/` changes. A name it does not have (a class
-declared elsewhere, registered by hand) builds the registry as before; `CLASS_MAP=false` keeps no file.
+declared elsewhere, registered by hand) builds the registry as before, and `CLASS_MAP=false` keeps no file.
 
-Reference: [`Capability`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Capabilities#capability),
+The reference is in [`Capability`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Capabilities#capability),
 [`Capabilities::all()`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Capabilities#capabilities-all),
 [`Capabilities::register()`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Capabilities#capabilities-register).
 
@@ -108,16 +108,16 @@ Reference: [`Capability`](https://github.com/caligrafy/caligrafy-quill/wiki/API-
 
 ## Common mistakes
 
-+ **`service` without `--scope`** (G76): it writes `scope: ''`, which any token may call. Give a scope, or write it in the
++ **`service` without `--scope`** (G76). It writes `scope: ''`, which any token may call. Give a scope, or write it in the
   attribute right away.
-+ **`webOnly: true` on a feature agents or programs need** (G143): they get "There is no capability". Keep the work in a
++ **`webOnly: true` on a feature agents or programs need** (G143). They get "There is no capability". Keep the work in a
   plain capability and let the web-only one call it with `$this->capability()`.
 
 <br/>
 
 ## Related pages
 
-+ [Services, capabilities and MCP](https://github.com/caligrafy/caligrafy-quill/wiki/11.-Build-Once:-Services,-Capabilities-and-MCP): the whole chapter
-+ [Your first capability](https://github.com/caligrafy/caligrafy-quill/wiki/Your-First-Capability): the short tour
++ [Services, capabilities and MCP](https://github.com/caligrafy/caligrafy-quill/wiki/11.-Build-Once:-Services,-Capabilities-and-MCP), the whole chapter
++ [Your first capability](https://github.com/caligrafy/caligrafy-quill/wiki/Your-First-Capability), the short tour
 + [Capability inputs](https://github.com/caligrafy/caligrafy-quill/wiki/Capability-Inputs) · [Refusing a call](https://github.com/caligrafy/caligrafy-quill/wiki/Refusing-a-Call-ServiceError) · [The context](https://github.com/caligrafy/caligrafy-quill/wiki/The-Context)
 + [API reference: services and capabilities](https://github.com/caligrafy/caligrafy-quill/wiki/API-Capabilities)

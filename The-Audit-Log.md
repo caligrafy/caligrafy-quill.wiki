@@ -1,15 +1,16 @@
-The **audit log** keeps one row per capability call that changes data, and per refused call: when, through which
-channel, who (a person, a token, the command line, a job), which capability and the outcome. Inputs are never stored.
-It is written by `Capabilities::call()`, so every channel is in it: pages, forms, REST, the JS client, MCP, the command
-line, the queue and the scheduler. Since 2.1.0.
+The **audit log** records what your application's capabilities did. It keeps one row for every capability call that
+changes data and for every call that is refused. Each row says when the call happened, through which channel, who made
+it (a person, a token, the command line or a job), which capability was called and what the outcome was. Inputs are
+never stored. `Capabilities::call()` writes the rows, so every channel appears in the log, which means pages, forms,
+REST, the JS client, MCP, the command line, the queue and the scheduler. The audit log exists since 2.1.0.
 
 <br/>
 
 ## By hand
 
-1. **The table.** `docker compose exec dev-box php caligrafer.php platform install` creates `caligrafy_audit`. Without it
-   nothing is written and nothing fails.
-2. **Read it.**
+1. **Create the table.** `docker compose exec dev-box php caligrafer.php platform install` creates `caligrafy_audit`.
+   Without the table nothing is written, and nothing fails either.
+2. **Read the log.**
     ```bash
     docker compose exec dev-box php caligrafer.php audit --capability create_book --limit 5
     ```
@@ -20,7 +21,7 @@ line, the queue and the scheduler. Since 2.1.0.
      2026-11-07 23:18:25  rest  token  2            create_book                  forbidden  This needs the scope books:write
      2026-11-07 23:18:25  rest  guest  -            create_book                  unauthenticated  Sign in or send a personal access token
     ```
-    `audit` alone shows the latest 50 calls of every capability.
+    `audit` on its own shows the latest 50 calls of every capability.
 
 <br/>
 
@@ -33,7 +34,7 @@ line, the queue and the scheduler. Since 2.1.0.
 | is refused with a `ServiceError` | yes, outcome its code (`invalid`, `unauthenticated`, `forbidden`, `not_found`, `conflict`) and its message |
 | throws any other exception | yes, outcome `error`, detail the exception's class |
 
-The columns of `caligrafy_audit`:
+The table `caligrafy_audit` has these columns:
 
 | Column | Value |
 | --- | --- |
@@ -46,7 +47,7 @@ The columns of `caligrafy_audit`:
 | `detail` | a short note (the refusal's message), 500 characters at most |
 
 A change confirmed in [Snap](https://github.com/caligrafy/caligrafy-quill/wiki/Snap-Cards-and-the-Assistant) is also
-written as `snap_confirm`, its detail what was confirmed.
+written as `snap_confirm`, and its detail says what was confirmed.
 
 <br/>
 
@@ -58,26 +59,26 @@ use Caligrafy\Audit;
 $rows = Audit::latest(200, 'delete_book');   // newest first, 1 to 1000 rows; the capability is optional
 ```
 
-`Audit::record($context, $capability, $outcome, $detail)` writes a row yourself (it returns `false` instead of failing
-when the table is missing). Show the log to administrators with a read-only capability of `level: 1` that returns
-`Audit::latest()`.
+`Audit::record($context, $capability, $outcome, $detail)` lets you write a row yourself. It returns `false` instead of
+failing when the table is missing. To show the log to administrators, write a read-only capability of `level: 1` that
+returns `Audit::latest()`.
 
-Reference: [`Caligrafy\Audit`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Capabilities#audit),
-[`Audit::latest()`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Capabilities#audit-latest).
+The API reference covers [`Caligrafy\Audit`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Capabilities#audit),
+[`Audit::latest()`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Capabilities#audit-latest) in full.
 
 <br/>
 
 ## Common mistakes
 
-+ **Looking for the successful reads**: a read-only capability is written only when it is refused.
-+ **The audit time and the `created_at` of rows differ by hours** (G65): before 2.3.0 the audit used PHP's clock and the
-  `DEFAULT CURRENT_TIMESTAMP` columns MySQL's. Since 2.3.0 `Database::connect()` sets MySQL's session time zone to PHP's
-  (`DB_TIMEZONE=server` keeps MySQL's); rows written before the upgrade keep their old times.
++ **Looking for the successful reads.** A read-only capability is written only when it is refused.
++ **The audit time and the `created_at` of rows differ by hours** (G65). Before 2.3.0 the audit used PHP's clock, while
+  the `DEFAULT CURRENT_TIMESTAMP` columns used MySQL's. Since 2.3.0 `Database::connect()` sets MySQL's session time zone
+  to PHP's (`DB_TIMEZONE=server` keeps MySQL's). Rows written before the upgrade keep their old times.
 
 <br/>
 
 ## Related pages
 
 + [Read-only and destructive capabilities](https://github.com/caligrafy/caligrafy-quill/wiki/Read-Only-and-Destructive-Capabilities)
-+ [The context](https://github.com/caligrafy/caligrafy-quill/wiki/The-Context): the actor types
++ [The context](https://github.com/caligrafy/caligrafy-quill/wiki/The-Context) explains the actor types
 + [Caligrafer: `audit`](https://github.com/caligrafy/caligrafy-quill/wiki/Caligrafer#audit)

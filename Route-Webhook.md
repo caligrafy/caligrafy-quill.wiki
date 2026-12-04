@@ -1,8 +1,8 @@
-# Webhooks: `Route::webhook`
+# Webhooks with `Route::webhook`
 
-A payment provider, a library service or GitHub posts events to an address of yours. `Route::webhook($route,
-$capability, $options)` checks that the event comes from them (its signature), then calls a capability with it. There
-is no session and no CSRF token: the signature is the only proof. Since 2.19.0.
+A webhook is an address of yours to which a payment provider, a library service or GitHub posts events.
+`Route::webhook($route, $capability, $options)` checks that the event comes from them (its signature), then calls a
+capability with it. There is no session and no CSRF token, so the signature is the only proof. Since 2.19.0.
 
 ```php
 Route::webhook('/stripe/events', 'record_event', ['verify' => 'stripe']);   // STRIPE_WEBHOOK_SECRET=whsec_... in .env
@@ -16,7 +16,7 @@ Route::webhook('/stripe/events', 'record_event', ['verify' => 'stripe']);   // S
 "Receive Stripe's checkout events at /stripe/events and record each one once."
 ```
 
-**Check** before you say OK:
+**Check** these before you say OK:
 + the route has `verify`, and the secret is the endpoint's `whsec_...`, not the API key;
 + the capability starts by refusing every caller that is not the webhook (`$context->actorType() !== 'webhook'`);
 + the same event posted twice is recorded once.
@@ -26,7 +26,8 @@ Route::webhook('/stripe/events', 'record_event', ['verify' => 'stripe']);   // S
 ## By hand
 
 1. **A table that remembers the events.** Run
-   `docker compose exec dev-box php caligrafer.php migrate make create_webhook_events`, and write in the file it names:
+   `docker compose exec dev-box php caligrafer.php migrate make create_webhook_events`, and write this in the file it
+   names:
 
    ```sql
    -- create_webhook_events
@@ -81,8 +82,8 @@ Route::webhook('/stripe/events', 'record_event', ['verify' => 'stripe']);   // S
    }
    ```
 
-3. **The secret and the route.** Add the secret the sender gave you to `.env` (a placeholder here):
-   `LIBRARY_WEBHOOK_SECRET=whsec_test_library`. In `web.php`, before `Route::run();`:
+3. **The secret and the route.** Add the secret the sender gave you to `.env`. Here it is a placeholder,
+   `LIBRARY_WEBHOOK_SECRET=whsec_test_library`. Then add the route to `web.php`, before `Route::run();`:
 
    ```php
        // the library service signs each event: X-Signature: sha256=<HMAC-SHA256 of the body with the secret>
@@ -92,7 +93,7 @@ Route::webhook('/stripe/events', 'record_event', ['verify' => 'stripe']);   // S
        }]);
    ```
 
-4. **Post a signed event.** Run:
+4. **Post a signed event.** Run this:
 
    ```bash
    BODY='{"id":"evt_1","type":"loan.returned"}'
@@ -101,7 +102,7 @@ Route::webhook('/stripe/events', 'record_event', ['verify' => 'stripe']);   // S
    ```
 
    It answers `200` with `{"received":true}`, and `webhook_events` has one row. The same post again adds nothing. With
-   `-H "X-Signature: sha256=bad"`: `400` and `{"error":{"code":"invalid_signature","message":"The signature is not valid"}}`.
+   `-H "X-Signature: sha256=bad"` it answers `400` and `{"error":{"code":"invalid_signature","message":"The signature is not valid"}}`.
    A `GET` answers `405`.
 
 <br/>
@@ -110,10 +111,10 @@ Route::webhook('/stripe/events', 'record_event', ['verify' => 'stripe']);   // S
 
 | Option | Default | What it does |
 |---|---|---|
-| `verify` | required | `'stripe'`, or `function (string $rawBody, array $headers): bool` (header names in lower case; only `true` passes) |
-| `secret_env` | `'STRIPE_WEBHOOK_SECRET'` | with `'stripe'`: the `.env` variable that holds the endpoint's signing secret (`whsec_...`, not the API key) |
-| `secret` | none | with `'stripe'`: the secret itself, instead of the variable (tests) |
-| `tolerance` | `300` | with `'stripe'`: how many seconds old a signature may be |
+| `verify` | required | `'stripe'`, or `function (string $rawBody, array $headers): bool` (header names in lower case, and only `true` passes) |
+| `secret_env` | `'STRIPE_WEBHOOK_SECRET'` | with `'stripe'`, the `.env` variable that holds the endpoint's signing secret (`whsec_...`, not the API key) |
+| `secret` | none | with `'stripe'`, the secret itself instead of the variable (tests) |
+| `tolerance` | `300` | with `'stripe'`, how many seconds old a signature may be |
 
 `'stripe'` checks the `Stripe-Signature` header with the Stripe library. Anything else is a function of yours, as in
 step 3.
@@ -128,12 +129,12 @@ step 3.
 | bad or missing signature | `400 {"error":{"code":"invalid_signature",...}}` |
 | a body that is not JSON | `400 {"error":{"code":"invalid","message":"The body is not JSON"}}` |
 | the capability refuses (`ServiceError`) | its status and its error (`422` for `invalid`) |
-| no secret set, no such capability, an error in the capability | `500`; the message goes to the PHP error log |
+| no secret set, no such capability, an error in the capability | `500`, and the message goes to the PHP error log |
 
-+ `verify` is required: a webhook without it stops with an error when `web.php` runs.
-+ The body must be JSON; the capability gets `['event' => the decoded body]`, so declare `$rules = ['event' => 'required']`.
-+ The capability runs as the system, with full access (`Context::system('webhook', $path)`; the audit log shows
-  `webhook /hooks/library`): treat the event as data from outside. Before trusting an amount, ask the provider again
++ `verify` is required. A webhook without it stops with an error when `web.php` runs.
++ The body must be JSON. The capability gets `['event' => the decoded body]`, so declare `$rules = ['event' => 'required']`.
++ The capability runs as the system, with full access (`Context::system('webhook', $path)`, and the audit log shows
+  `webhook /hooks/library`). Treat the event as data from outside. Before trusting an amount, ask the provider again
   ([Stripe](https://github.com/caligrafy/caligrafy-quill/wiki/9.2-Stripe-&-Cryptocurrency-Payment#webhook)).
 + Webhook addresses skip the CSRF check that every other form post goes through.
 
@@ -142,7 +143,7 @@ step 3.
 ## Reference
 
 + [`Route::webhook()`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Route#route-webhook)
-+ [`Caligrafy\Webhook`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Routing#webhook):
++ [`Caligrafy\Webhook`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Routing#webhook), with
   [`verify()`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Routing#webhook-verify),
   [`process()`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Routing#webhook-process) (a test posts an event
   without a server)
@@ -152,11 +153,11 @@ step 3.
 
 ## Common mistakes
 
-+ **`'verify' => 'stripe'` without `STRIPE_WEBHOOK_SECRET`**: every event answers `500`. Use the endpoint's
++ **`'verify' => 'stripe'` without `STRIPE_WEBHOOK_SECRET`** makes every event answer `500`. Use the endpoint's
   `whsec_...`, not the `sk_...` key.
-+ **A webhook capability that is not idempotent**: services post an event again until they get a `2xx`, and a retried
++ **A webhook capability that is not idempotent.** Services post an event again until they get a `2xx`, and a retried
   event is recorded twice.
-+ **No `actorType()` check**: the capability is also served by REST, the JS client, MCP and `php caligrafer.php call`,
++ **No `actorType()` check.** The capability is also served by REST, the JS client, MCP and `php caligrafer.php call`,
   to anyone its `scope` and `level` let in, with an event they made up.
 
 ## Related pages

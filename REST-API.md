@@ -1,6 +1,6 @@
-The **REST API** of a Caligrafy application is its capabilities, answered in JSON. One line maps a route to a
+The **REST API** of a Caligrafy application is made of its capabilities, answered in JSON. One line maps a route to a
 capability (`Route::capability`), or one line serves them all by name (`Route::capabilities`). Programs send a personal
-access token; pages of the application send the session and its CSRF token. Since 2.1.0.
+access token, and the pages of the application send the session and its CSRF token. Since 2.1.0.
 
 <br/>
 
@@ -10,10 +10,10 @@ access token; pages of the application send the session and its CSRF token. Sinc
 /caligrafy-quill:new-capability create_book books:write: add a book and return it; serve it as POST /api/books
 ```
 
-Claude adds the `Route::capability` line to `web.php` and checks it with `curl`: without a token, with a token that lacks
-the scope, and with a good one.
+Claude adds the `Route::capability` line to `web.php` and checks it with `curl` three times. It calls without a token,
+with a token that lacks the scope, and with a good one.
 
-**Check** before you say OK: the calls answer `401`, `403` and `201` as below.
+**Check** before you say OK that the calls answer `401`, `403` and `201` as below.
 
 <br/>
 
@@ -28,7 +28,7 @@ the scope, and with a good one.
     Route::capability('DELETE', '/api/books/{id}', 'delete_book');
     ```
     The method is `GET`, `POST`, `PUT` or `DELETE`. The route variables (`{id}`) become inputs.
-2. **A token** for the program: `php caligrafer.php token create "Bookshelf agent" --scopes books:read,books:write`
+2. **A token.** Create one for the program with `php caligrafer.php token create "Bookshelf agent" --scopes books:read,books:write`
    ([Personal access tokens](https://github.com/caligrafy/caligrafy-quill/wiki/Personal-Access-Tokens)).
 3. **Call it.**
     ```bash
@@ -46,13 +46,13 @@ the scope, and with a good one.
 
 <br/>
 
-## <a name="all"></a>Every capability by name: `Route::capabilities`
+## <a name="all"></a>Every capability by name with `Route::capabilities`
 
 ```php
 Route::capabilities('/capabilities');   // GET lists, POST /capabilities/{name} calls
 ```
 
-+ `GET /capabilities` answers what the caller may call, with the input schemas, and the session's CSRF token:
++ `GET /capabilities` answers what the caller may call, with the input schemas, and the session's CSRF token, as
   `{"data": [{"name", "description", "scope", "level", "readOnly", "destructive", "public", "input"}, ...], "csrf": "..."}`.
   Web-only capabilities are left out.
 + `POST /capabilities/get_book` with `{"id": 3}` calls `get_book`. The
@@ -62,21 +62,21 @@ Route::capabilities('/capabilities');   // GET lists, POST /capabilities/{name} 
 
 ## <a name="reference"></a>Requests and responses
 
-**Who calls** (`Context::fromRequest`): `Authorization: Bearer cq_...` (a token), else the legacy API key, else the
-session of a signed-in person, else a visitor.
+**Who calls.** `Context::fromRequest` looks first for `Authorization: Bearer cq_...` (a token), then for the legacy API
+key, then for the session of a signed-in person. Anyone else is a visitor.
 
-**Inputs**: the JSON body, or the form fields, or the query string for `GET`; then the route variables, which win
-(`/api/books/3?id=9` is the book 3). `_token`, `_method` and `uri` are never inputs. Of the inputs, the capability keeps
+**Inputs.** The inputs come from the JSON body, the form fields, or the query string for `GET`. The route variables are
+added next, and they win (`/api/books/3?id=9` is the book 3). `_token`, `_method` and `uri` are never inputs. Of the inputs, the capability keeps
 only those of its `$rules`.
 
-**Files**: a capability with a `file` input takes a multipart upload; the file is saved once the caller is allowed, and
+**Files.** A capability with a `file` input takes a multipart upload. The file is saved once the caller is allowed, and
 deleted again when the call fails.
 
-**CSRF**: a call made with the session cookie that is not read-only needs the session's CSRF token in an `X-CSRF-Token`
-header (or `_token`), else `403` "Missing or invalid CSRF token: send the X-CSRF-Token header". A token or the legacy key
+**CSRF.** A call that is made with the session cookie and is not read-only needs the session's CSRF token in an
+`X-CSRF-Token` header (or `_token`). Without it, the answer is `403` "Missing or invalid CSRF token: send the X-CSRF-Token header". A token or the legacy key
 is not a cookie, so it needs none.
 
-**Responses**:
+**Responses.** Each answer has one of these statuses:
 
 | Status | Body | When |
 | --- | --- | --- |
@@ -88,7 +88,7 @@ is not a cookie, so it needs none.
 | `409` | `{"error": {"code": "conflict", ...}}` | it clashes with the current state |
 | `422` | `{"error": {"code": "invalid", "message": ..., "fields": {...}}}` | an input is wrong, a message per field |
 
-The data is plain: models become arrays of their columns. All the refusals:
+The data is plain, so models become arrays of their columns. Every refusal is described in
 [Refusing a call](https://github.com/caligrafy/caligrafy-quill/wiki/Refusing-a-Call-ServiceError).
 
 Reference: [`Route::capability()`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Route#route-capability),
@@ -99,15 +99,15 @@ Reference: [`Route::capability()`](https://github.com/caligrafy/caligrafy-quill/
 
 ## Common mistakes
 
-+ **A write over the session without `X-CSRF-Token`** (G54): 403. Use the JS client, or send the `csrf` of `GET /capabilities`.
-+ **A JSON call from a page without `Accept: application/json`** (G1): it is taken for a form and fails CSRF, `[ERROR 3000]`.
-+ **`register_user` over REST** (G81): refused; sign-up is the sign-up page.
-+ **A closure route for JSON** (G51): `Route::post('/x', function () {...})` is not protected for JSON. Use a capability route.
++ **A write over the session without `X-CSRF-Token`** (G54) answers 403. Use the JS client, or send the `csrf` of `GET /capabilities`.
++ **A JSON call from a page without `Accept: application/json`** (G1) is taken for a form and fails CSRF with `[ERROR 3000]`.
++ **`register_user` over REST** (G81) is refused, because people sign up on the sign-up page.
++ **A closure route for JSON** (G51) such as `Route::post('/x', function () {...})` is not protected for JSON. Use a capability route.
 
 <br/>
 
 ## Related pages
 
 + [The JS client](https://github.com/caligrafy/caligrafy-quill/wiki/The-JS-Client) · [Personal access tokens](https://github.com/caligrafy/caligrafy-quill/wiki/Personal-Access-Tokens)
-+ [Services, capabilities and MCP: REST](https://github.com/caligrafy/caligrafy-quill/wiki/11.-Build-Once:-Services,-Capabilities-and-MCP#rest)
-+ [Controller APIs](https://github.com/caligrafy/caligrafy-quill/wiki/9.-Helpers-,-Forms-&-REST-API#restapi): the older way
++ [Services, capabilities and MCP, the REST section](https://github.com/caligrafy/caligrafy-quill/wiki/11.-Build-Once:-Services,-Capabilities-and-MCP#rest)
++ [Controller APIs](https://github.com/caligrafy/caligrafy-quill/wiki/9.-Helpers-,-Forms-&-REST-API#restapi) shows the older way

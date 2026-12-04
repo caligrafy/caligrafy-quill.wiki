@@ -1,6 +1,6 @@
-The channels call capabilities for you: a page, a form, REST, MCP. Sometimes your own code calls one: a script, a
-capability that builds on another, a controller you kept, a job, a test. This page shows each way, and what each one
-checks. Since 2.1.0 (`$this->capability()` 2.21.0).
+Most of the time a channel calls a capability for you, whether it is a page, a form, REST or MCP. Sometimes your own
+code calls one instead, such as a script, a capability that builds on another, a controller you kept, a job or a test.
+This page shows each way, and what each one checks. Since 2.1.0 (`$this->capability()` 2.21.0).
 
 <br/>
 
@@ -8,13 +8,13 @@ checks. Since 2.1.0 (`$this->capability()` 2.21.0).
 
 | From | Call | Who it runs as | Checks, validation, audit |
 | --- | --- | --- | --- |
-| a terminal | `php caligrafer.php call get_book id=3` | full access (`--token`: a token, `--guest`: a visitor) | all three |
+| a terminal | `php caligrafer.php call get_book id=3` | full access (`--token` for a token, `--guest` for a visitor) | all three |
 | any PHP code | `Capabilities::call('get_book', ['id' => 3], $context)` | the context you give | all three |
 | a capability | `$this->capability('list_books', $input, $context)` | the same person | all three |
 | a controller | `$this->call('create_book')` | the signed-in person (`Context::fromRequest($request, 'web')`) | all three |
 | later, in the background | `Queue::push('send_loan_receipt', ['loan_id' => $id])` | the queue's system context | all three, when the worker runs it |
 | a test | `$this->call('create_book', $input, $this->user(7))` | the user you give, or `'guest'` | all three, rolled back after the test |
-| PHP, without the checks | `Container::make(GetBook::class)->run(['id' => 3])` | the command line, unless you pass a context | validation only: no access check, no audit |
+| PHP, without the checks | `Container::make(GetBook::class)->run(['id' => 3])` | the command line, unless you pass a context | validation only, with no access check and no audit |
 
 <br/>
 
@@ -28,13 +28,13 @@ php caligrafer.php call create_book title=Dawn published_year=1987 author_id=2 -
 php caligrafer.php call create_book title=Dawn published_year=1987 author_id=2 --token cq_...   # as a token (or CALIGRAFY_TOKEN=cq_...)
 ```
 
-It prints the same JSON as REST: `{"data": ...}` with exit code `0`, or `{"error": {...}}` with exit code `1`. Without
+It prints the same JSON as REST, which is `{"data": ...}` with exit code `0` or `{"error": {...}}` with exit code `1`. Without
 `--token` or `--guest` it has full access, like any script you run (channel `cli` in the audit log).
 `php caligrafer.php capabilities` lists what there is to call.
 
 <br/>
 
-## <a name="php"></a>From PHP: `Capabilities::call()`
+## <a name="php"></a>From PHP with `Capabilities::call()`
 
 ```php
 use Caligrafy\Capabilities;
@@ -48,16 +48,16 @@ try {
 }
 ```
 
-`Capabilities::call($name, $input, $context, $uploads = null)` does what every channel does, in order: finds the
-capability, checks the context, keeps, filters and validates the inputs, runs `handle()`, writes the audit log, and
-returns plain data (models become arrays of their columns). Extra input keys are ignored. Choose the context for who
-acts ([The context](https://github.com/caligrafy/caligrafy-quill/wiki/The-Context)): `Context::cli()` for full access,
-`Context::system('schedule', 'nightly-report')` for work the system does on its own, `Context::forToken($row)` or
-`Context::guest()` to act as a token or a visitor.
+`Capabilities::call($name, $input, $context, $uploads = null)` does what every channel does, in the same order. It
+finds the capability, checks the context, keeps, filters and validates the inputs, runs `handle()`, writes the audit
+log, and returns plain data (models become arrays of their columns). Extra input keys are ignored. The context you
+choose says who acts ([The context](https://github.com/caligrafy/caligrafy-quill/wiki/The-Context)). Use
+`Context::cli()` for full access, `Context::system('schedule', 'nightly-report')` for work the system does on its own,
+and `Context::forToken($row)` or `Context::guest()` to act as a token or a visitor.
 
 <br/>
 
-## <a name="capability"></a>From another capability: `$this->capability()`
+## <a name="capability"></a>From another capability with `$this->capability()`
 
 ```php
 public function handle(array $input, Context $context)
@@ -73,7 +73,7 @@ reuses the work of plain ones.
 
 <br/>
 
-## <a name="controller"></a>From a controller you kept: `$this->call()`
+## <a name="controller"></a>From a controller you kept with `$this->call()`
 
 ```php
 try { $book = $this->call('create_book'); redirect('/books/' . $book['id']); }
@@ -81,12 +81,12 @@ catch (ServiceError $e) { return view('Books/form', ['errors' => $e->fields]); }
 ```
 
 Without inputs it sends the route variables and the request's parameters (the parameters win on the same name). It runs
-as the signed-in person, on the `web` channel. New code does not need a controller:
+as the signed-in person, on the `web` channel. New code does not need a controller, and
 [Controllers](https://github.com/caligrafy/caligrafy-quill/wiki/8.-Controllers) shows how to move one to a declared route.
 
 <br/>
 
-## <a name="run"></a>Without the checks: `Service::run()`
+## <a name="run"></a>Without the checks, with `Service::run()`
 
 ```php
 use Caligrafy\Container;
@@ -108,15 +108,15 @@ Reference: [`Capabilities::call()`](https://github.com/caligrafy/caligrafy-quill
 
 ## Common mistakes
 
-+ **A web-only capability from code** (G143): `Capabilities::call()`, `$this->call()` and `call` answer `not_found`; only
-  `Route::action` reaches it.
-+ **A job capability anyone may call**: the queue runs it with full access, so it checks `$context->actorType()`
++ **Calling a web-only capability from code** (G143). `Capabilities::call()`, `$this->call()` and `call` answer
+  `not_found`, because only `Route::action` reaches it.
++ **A job capability that anyone may call.** The queue runs it with full access, so it must check `$context->actorType()`
   ([Background jobs](https://github.com/caligrafy/caligrafy-quill/wiki/Background-Jobs)).
 
 <br/>
 
 ## Related pages
 
-+ [Testing your app](https://github.com/caligrafy/caligrafy-quill/wiki/Testing-Your-App): `$this->call()`, `$this->action()`, `assertCapabilityFails()`
++ [Testing your app](https://github.com/caligrafy/caligrafy-quill/wiki/Testing-Your-App) covers `$this->call()`, `$this->action()` and `assertCapabilityFails()`
 + [Background jobs](https://github.com/caligrafy/caligrafy-quill/wiki/Background-Jobs) · [Scheduled jobs](https://github.com/caligrafy/caligrafy-quill/wiki/Scheduled-Jobs)
-+ [Caligrafer: `call`](https://github.com/caligrafy/caligrafy-quill/wiki/Caligrafer#call)
++ [Caligrafer `call`](https://github.com/caligrafy/caligrafy-quill/wiki/Caligrafer#call)

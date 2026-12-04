@@ -1,5 +1,5 @@
 The **maintenance commands** of [Caligrafer](https://github.com/caligrafy/caligrafy-quill/wiki/Caligrafer) check and
-keep a project current: `doctor` checks it, `design` picks its look, `update` and `upgrade` move it to a new release,
+keep a project current. `doctor` checks it, `design` picks its look, `update` and `upgrade` move it to a new release,
 `plugin` connects its Claude Code plugin, and `snap` says what Snap Cards and the assistant need.
 
 <br/>
@@ -13,8 +13,8 @@ keep a project current: `doctor` checks it, `design` picks its look, `update` an
 | card views for the assistant | `/caligrafy-quill:assistant` |
 | to know what is wrong | "run doctor and fix what fails" |
 
-**Check** before you say OK: `php caligrafer.php doctor` has no `FAIL`, and after an update no `.caligrafy-new` file is
-left.
+**Check** before you say OK that `php caligrafer.php doctor` has no `FAIL`, and that no `.caligrafy-new` file is left
+after an update.
 
 <br/>
 
@@ -26,7 +26,7 @@ docker compose exec dev-box php caligrafer.php update --check
 docker compose exec dev-box php caligrafer.php design list
 ```
 
-(without Docker, drop `docker compose exec dev-box`). Run `doctor` first whenever something does not work.
+Without Docker, drop `docker compose exec dev-box`. Run `doctor` first whenever something does not work.
 
 <br/>
 
@@ -54,18 +54,18 @@ Caligrafy doctor (read-only): Caligrafy Quill 2.25.0
  3 OK, 0 WARN, 0 FAIL, 0 SKIP
 ```
 
-+ **The groups** (`--only`, separated by commas): `project`, `database`, `openai`, `groq`, `agent`, `stripe`,
-  `coinbase`, `watson`, `mail`. An unknown name lists the valid ones.
++ **The groups** you can name with `--only`, separated by commas, are `project`, `database`, `openai`, `groq`, `agent`,
+  `stripe`, `coinbase`, `watson` and `mail`. An unknown name lists the valid ones.
 + **`project`** checks PHP (8.3 or later) and its extensions, `vendor/`, the keys (`APP_KEY`, `API_KEY`), `APP_DEBUG`,
   the legacy API key and the pages that still send it, the Claude Code plugin, `public/uploads`, the web app manifest and
   the service worker, the design style, forms without a method and Pug pitfalls in views, the schedule file,
   notifications, Snap's card views, changed framework files, and whether the templates of `application/` are up to
-  date. **`database`** checks the connection, the framework tables, Snap's tables and the migrations. The others check each service configured in `.env`; a service that is not configured is
+  date. **`database`** checks the connection, the framework tables, Snap's tables and the migrations. The others check each service configured in `.env`, and a service that is not configured is
   `SKIP`.
 + **Each line** is `OK`, `WARN`, `FAIL` or `SKIP`, with `-> <fix>` under it when there is something to do.
-+ **Read-only**: it lists, reads or connects, and never creates, charges or sends anything (Watson only opens and
++ **It is read-only.** It lists, reads or connects, and never creates, charges or sends anything (Watson only opens and
   closes a session when its assistants cannot be listed). It never creates `.env`.
-+ **Secrets** are never printed: at most a known prefix and the last 4 characters.
++ **Secrets** are never printed. It shows at most a known prefix and the last 4 characters.
 + **Exit code** `1` when a check fails. `--json` prints the results for a script.
 + **With Docker**, run it in the container (`docker compose exec dev-box ...`) so that the host `mysql` resolves.
 
@@ -85,10 +85,10 @@ The class behind it is [`Caligrafy\Doctor`](https://github.com/caligrafy/caligra
 | `design list --json` | `{"selected": ..., "styles": [...]}` |
 | `design show <name>` | its source, description, `DESIGN.md` and stylesheet, and the copies a clash hides |
 | `design use <name>` | `DESIGN_STYLE=<name>` in `.env` |
-| `design off` | `DESIGN_STYLE=` in `.env`: Caligrafy's own look; the stylesheets are kept |
+| `design off` | `DESIGN_STYLE=` in `.env`, for Caligrafy's own look, and the stylesheets are kept |
 | `design status` | the selected style, and whether its stylesheet exists |
 
-`use` changes nothing on the pages until `public/css/designs/<name>.css` exists (G92):
+`use` changes nothing on the pages until `public/css/designs/<name>.css` exists (G92), and says so.
 ` DESIGN_STYLE=<name> in .env. Its stylesheet public/css/designs/<name>.css is not written yet: pages keep Caligrafy's own look until it is.`
 `/caligrafy-quill:design` writes it. Learn more in [Design styles](https://github.com/caligrafy/caligrafy-quill/wiki/Design-Styles).
 
@@ -102,12 +102,12 @@ update [<version>] [--check] [--yes] [--no-composer]: moves the project to anoth
 
 | Option | Effect |
 | --- | --- |
-| `<version>` | a release (`2.21.6` or `v2.21.6`); the latest by default. A lower version than the project's is refused |
-| `--check` | says what it would replace, add and keep, the new settings and packages; writes nothing |
+| `<version>` | a release (`2.21.6` or `v2.21.6`), the latest by default. A lower version than the project's is refused |
+| `--check` | says what it would replace, add and keep, and the new settings and packages, but writes nothing |
 | `--yes` | goes on although git has uncommitted changes |
 | `--no-composer` | prints the `composer update` command instead of running it |
 
-On the latest release: ` Caligrafy Quill 2.25.0 is the latest: nothing to update. php caligrafer.php upgrade checks application/.`
+On the latest release it prints ` Caligrafy Quill 2.25.0 is the latest: nothing to update. php caligrafer.php upgrade checks application/.`
 What it replaces, keeps and merges, and how to finish an update, is in
 [Updating Caligrafy](https://github.com/caligrafy/caligrafy-quill/wiki/Updating-Caligrafy).
 
@@ -121,11 +121,11 @@ upgrade [--apply] [--local] [--force <application/path>] [--keep <application/pa
 
 | Option | Effect |
 | --- | --- |
-| (none) | a dry run: when a newer release is out, the same as `update --check`; else what it would change in `application/` |
-| `--apply` | when a newer release is out, `update` to it; else replaces the files of `application/` you never changed |
+| (none) | a dry run, the same as `update --check` when a newer release is out, or else what it would change in `application/` |
+| `--apply` | when a newer release is out, `update` to it, or else replace the files of `application/` you never changed |
 | `--local` | compares `application/` with this release's templates only, without looking for a newer release |
 | `--force <application/path>` | replaces one file you changed (a backup is kept) |
-| `--keep <application/path>` | keeps an untouched template copy that is now yours (remembered in the manifest); can be given more than once |
+| `--keep <application/path>` | keeps an untouched template copy that is now yours (remembered in the manifest), and can be given more than once |
 
 Each template file is reported as `missing`, `identical`, `outdated`, `customized`, `kept`, `held` or `routes`. The
 states, and what to do with each, are in [Updating Caligrafy](https://github.com/caligrafy/caligrafy-quill/wiki/Updating-Caligrafy#upgrade).
@@ -148,10 +148,10 @@ plugin: gives this project's Claude Code plugin its own source name and says whe
    them all the first one's plugin (G97).
 2. When the `claude` command is on this computer, it registers the source (`claude plugin marketplace add`), installs
    `caligrafy-quill@<name>` for the project (`--scope project`), and, when Claude Code's copy of the plugin is older than
-   the project's, refreshes it: ` Claude Code's copy of the plugin: <old>, now <new>`.
+   the project's, refreshes it and prints ` Claude Code's copy of the plugin: <old>, now <new>`.
 3. Without `claude` (in Docker) it says to run it on your computer.
 
-A project with no `.claude-plugin/marketplace.json`: ` No .claude-plugin/marketplace.json: this project has no Claude Code plugin source (php caligrafer.php update brings it)`.
+In a project with no `.claude-plugin/marketplace.json` it prints ` No .claude-plugin/marketplace.json: this project has no Claude Code plugin source (php caligrafer.php update brings it)`.
 Run it when a `/caligrafy-quill:...` command is unknown, then restart `claude` in the folder. The class behind it is
 [`Caligrafy\PluginSource`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Tooling#pluginsource).
 
@@ -179,7 +179,7 @@ php caligrafer.php snap views     # how each card that shows data looks (2.25.0)
  Then open /assistant (signed in), and /snap for every card.
 ```
 
-`snap views` lists every read-only capability's card:
+`snap views` lists every read-only capability's card.
 
 ```text
  Card views (application/views/snap/<capability>.pug)
@@ -198,19 +198,20 @@ It exits with `1` when a card view is stale. `install` and `status` need the dat
 
 ## Common mistakes
 
-+ **`doctor | tail` says nothing failed** (G89): a pipe hides the exit code. Read the summary line, or use
++ **`doctor | tail` says nothing failed** (G89), because a pipe hides the exit code. Read the summary line, or use
   `set -o pipefail`.
-+ **A new skill is missing after an update** (G103): Claude Code runs its own copy of the plugin. `php caligrafer.php plugin`
++ **A new skill is missing after an update** (G103), because Claude Code runs its own copy of the plugin. `php caligrafer.php plugin`
   on your computer refreshes it.
-+ **`upgrade` says nothing changes on an old project** (G96): before 2.10.0 it never looked for a newer release. Run
-  `update`.
-+ **`design use` and the pages look the same** (G92): the style's stylesheet is not written yet.
++ **`upgrade` says nothing changes on an old project** (G96), because before 2.10.0 it never looked for a newer release.
+  Run `update`.
++ **`design use` and the pages look the same** (G92), because the style's stylesheet is not written yet.
 
 <br/>
 
 ## Related pages
 
-+ [Caligrafer: every command](https://github.com/caligrafy/caligrafy-quill/wiki/Caligrafer)
++ [Caligrafer, every command](https://github.com/caligrafy/caligrafy-quill/wiki/Caligrafer)
+
 + [Updating Caligrafy](https://github.com/caligrafy/caligrafy-quill/wiki/Updating-Caligrafy)
 + [Security and upgrading](https://github.com/caligrafy/caligrafy-quill/wiki/9.5-Security-and-Upgrading)
 + [Claude Code plugin](https://github.com/caligrafy/caligrafy-quill/wiki/10.-Claude-Code-Plugin)

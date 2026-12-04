@@ -1,22 +1,23 @@
-Every capability gets a `Caligrafy\Context` as the second argument of `handle()`. It says **who calls, through which
-channel, with which rights**: a signed-in person, a token, the command line, a job or a visitor. The channels build it
-(a page, REST, MCP, the command line); a capability reads it instead of the request, the session or the headers, so the
-same code works for every caller. Since 2.1.0.
+Every capability receives a `Caligrafy\Context` as the second argument of `handle()`. The context says **who calls,
+through which channel and with which rights**. The caller may be a signed-in person, a token, the command line, a job or
+a visitor. Each channel (a page, REST, MCP or the command line) builds the context, and the capability reads it instead
+of the request, the session or the headers. This is why the same code works for every caller. The context exists since
+2.1.0.
 
 <br/>
 
 ## With Claude
 
-Say what depends on the caller:
+Tell Claude what depends on the caller, as in this example:
 
 ```text
 /caligrafy-quill:new-capability my_loans loans:read read-only: the loans of the person who asks, newest first
 ```
 
-Claude reads `$context->userId()` in `handle()`, and refuses with `ServiceError::unauthenticated()` when there is none.
+Claude reads `$context->userId()` in `handle()` and refuses with `ServiceError::unauthenticated()` when there is none.
 
-**Check** before you say OK: `php caligrafer.php call my_loans --guest` is refused, and two people each see only their own
-rows.
+**Check** two things before you say OK. `php caligrafer.php call my_loans --guest` is refused, and two people each see
+only their own rows.
 
 <br/>
 
@@ -36,7 +37,7 @@ class MyLoans extends Service
 }
 ```
 
-A capability only a job may run (it works with full access) refuses everyone else by the actor type:
+A job runs with full access. A capability that only a job may run therefore refuses everyone else by the actor type:
 
 ```php
 if (!in_array($context->actorType(), array('queue', 'cli'), true)) {
@@ -51,9 +52,9 @@ if (!in_array($context->actorType(), array('queue', 'cli'), true)) {
 | Member | Meaning |
 | --- | --- |
 | `$context->channel` | `web`, `rest`, `mcp` or `cli` |
-| `$context->user` | the user model: signed in, or the owner of the token (`null` otherwise) |
+| `$context->user` | the user model of the signed-in person or of the token's owner (`null` otherwise) |
 | `$context->token` | the token row (`id`, `name`, `scopes`, `user_id`...), or `null` |
-| `$context->viaAction` | `true` when the call comes from `Route::action` (2.21.0): the only way to a [web-only capability](https://github.com/caligrafy/caligrafy-quill/wiki/Web-Only-Capabilities) |
+| `$context->viaAction` | `true` when the call comes from `Route::action` (2.21.0), which is the only way to reach a [web-only capability](https://github.com/caligrafy/caligrafy-quill/wiki/Web-Only-Capabilities) |
 | `$context->authenticated()` | anyone but a guest |
 | `$context->allows('books:write', 1)` | whether this caller has that scope and level ([Scopes and access](https://github.com/caligrafy/caligrafy-quill/wiki/Capability-Scopes-and-Access)) |
 | `$context->userId()` | the user's id, signed in or owner of the token |
@@ -67,30 +68,30 @@ if (!in_array($context->actorType(), array('queue', 'cli'), true)) {
 
 | Caller | How the context is made | Rights |
 | --- | --- | --- |
-| a request with `Authorization: Bearer cq_...` | `Context::fromRequest($request, $channel)`: the token, and its owner when it has one and authentication is on | the token's scopes (an unknown, revoked or expired token is a guest) |
-| a request with the legacy API key | `fromRequest`: a full-access context | everything (actor `key`) |
-| a signed-in person (the session) | `fromRequest`: the user | their level |
+| a request with `Authorization: Bearer cq_...` | `Context::fromRequest($request, $channel)` with the token, and its owner when it has one and authentication is on | the token's scopes (an unknown, revoked or expired token is a guest) |
+| a request with the legacy API key | `fromRequest` makes a full-access context | everything (actor `key`) |
+| a signed-in person (the session) | `fromRequest` with the user | their level |
 | nobody | `Context::guest($channel)` | public capabilities only |
 | the command line and scripts | `Context::cli()` | everything (actor `cli`) |
 | `php caligrafer.php mcp` without a token | `Context::local('mcp')` | everything (actor `cli`) |
 | a scheduled job or another system task | `Context::system('schedule', $jobName)` | everything; the audit log records the type and the name |
 | a personal access token in code | `Context::forToken($tokenRow, $channel)` | the token's scopes |
 
-`fromRequest()` looks in that order: a token, then the legacy key, then the session, else a guest. The context is made
-once, before the capability runs: when a [web-only capability](https://github.com/caligrafy/caligrafy-quill/wiki/Web-Only-Capabilities#signin)
+`fromRequest()` looks for a token first, then the legacy key, then the session, and otherwise makes a guest. The context
+is made once, before the capability runs. So when a [web-only capability](https://github.com/caligrafy/caligrafy-quill/wiki/Web-Only-Capabilities#signin)
 signs someone in, it builds a new one with `Context::fromRequest(request(), 'web')` to call as that person.
 
-Reference: [`Caligrafy\Context`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Routing#context).
+The API reference describes [`Caligrafy\Context`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Routing#context) in full.
 
 <br/>
 
 ## Common mistakes
 
-+ **Reading the session or the request in a capability** (G52): the channel does that, and `$context` says who calls. Only a
-  web-only capability may.
-+ **A job capability that anyone may call**: it runs with full access, so check `actorType()`
++ **Reading the session or the request in a capability** (G52). The channel does that, and `$context` says who calls.
+  Only a web-only capability may read them.
++ **A job capability that anyone may call.** It runs with full access, so check `actorType()`
   ([Background jobs](https://github.com/caligrafy/caligrafy-quill/wiki/Background-Jobs)).
-+ **Trusting the level with an application token** (G53): a token without an owner passes any level.
++ **Trusting the level with an application token** (G53). A token without an owner passes any level.
 
 <br/>
 

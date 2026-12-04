@@ -1,6 +1,7 @@
-**Hints** make a [Snap](https://github.com/caligrafy/caligrafy-quill/wiki/Snap-Cards-and-the-Assistant) card better:
-its name, the columns of a list, the words the assistant says, the numbers of Home with their actions, what Home
-invites to browse, when an action applies. Cards work without any: each is built from what its capability declares.
+**Hints** make a [Snap](https://github.com/caligrafy/caligrafy-quill/wiki/Snap-Cards-and-the-Assistant) card better.
+They set its name, the columns of a list, the words the assistant says, the numbers of Home with their actions, what
+Home invites to browse, and when an action applies. Cards work without any hints, because each card is built from what
+its capability declares.
 The hints live in one file the app owns, `application/config/snap.php`, keyed by capability name. Since 2.23.0.
 
 <br/>
@@ -11,19 +12,19 @@ The hints live in one file the app owns, `application/config/snap.php`, keyed by
 /caligrafy-quill:assistant
 ```
 
-Claude writes `application/config/snap.php` for your capabilities: `about`, titles, columns, the numbers of Home with
-their actions, what Home invites to browse, the card views.
+Claude writes `application/config/snap.php` for your capabilities. It sets `about`, titles, columns, the numbers of
+Home with their actions, what Home invites to browse, and the card views.
 
 **Check**
 
 + `php caligrafer.php snap` shows `[ok] Card hints`.
-+ Each key you see in the file is in the table below: a key the framework does not know is ignored silently.
++ Each key you see in the file is in the table below, because a key the framework does not know is ignored silently.
 
 <br/>
 
 ## By hand
 
-`php caligrafer.php snap install` writes a starter file when there is none. A complete one:
+`php caligrafer.php snap install` writes a starter file when there is none. A complete file looks like this.
 
 ```php
 <?php
@@ -87,16 +88,17 @@ assistant what it is the assistant of.
     'ring' => array('of' => 'list_books', 'label' => 'of the catalog', 'invert' => false)),   // and a share of another count
 ```
 
-One number per read capability with the hint, shown only when there is something to act on (a count above zero) and
-the person may take its `action`. Without an `action` it is never shown (G157).
+Each read capability with this hint gives one number. It is shown only when there is something to act on (a count
+above zero) and the person may take its `action`. Without an `action` it is never shown (G157).
 
 ### <a name="discover"></a>`discover`
 
-On a list capability, Home shows picks of what the app is about, each saying why it is there (6 per list at most, a different few each day):
+On a list capability, Home shows picks of what the app is about, and each pick says why it is there. Home shows 6 per
+list at most, a different few each day.
 
-+ **for you**: more like what this person opened (only with noticing on), sharing `related`;
-+ **new**: up to 2 of what was added in the last 30 days, by the field `new`;
-+ **the rule**: only what is available now, not in the `unavailable` list (`available_label` says it).
++ **For you** picks are more like what this person opened, sharing `related`. They appear only with noticing on.
++ **New** picks are up to 2 of what was added in the last 30 days, by the field `new`.
++ **The rule** keeps only what is available now, not in the `unavailable` list, and `available_label` says so.
 
 | Key | What it is |
 |---|---|
@@ -112,10 +114,10 @@ On a list capability, Home shows picks of what the app is about, each saying why
 
 ## Common mistakes
 
-+ **Hints on `#[Capability]`.** They are keys of `application/config/snap.php`; only `async` is also a flag of the
-  attribute (G157).
-+ **A key with a typo** is ignored silently: copy the shapes above.
-+ **The file changed and nothing did**: in a long process (the queue worker, a test) the file is read once;
++ **Hints on `#[Capability]`.** They are keys of `application/config/snap.php`, and only `async` is also a flag of
+  the attribute (G157).
++ **A key with a typo** is ignored silently, so copy the shapes above.
++ **The file changed and nothing did.** In a long process (the queue worker, a test) the file is read once.
   `Caligrafy\Snap\Hints::forget()` reads it again.
 
 <br/>

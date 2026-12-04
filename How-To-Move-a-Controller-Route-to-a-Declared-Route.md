@@ -1,10 +1,10 @@
 # How to move a controller route to a declared route
 
 Since 2.21.0 every request can be declared in one line of `web.php`, and a new application needs no controller.
-Existing controllers keep working; this guide moves one action, `BookController@byAuthor`, to a web-only capability
+Existing controllers keep working. This guide moves one action, `BookController@byAuthor`, to a web-only capability
 served by `Route::action`, then removes the controller. The same steps move any action.
 
-Before you start: the Bookshelf tables, the `Book` model, `list_books`, `get_book` and the views of
+Before you start, create the Bookshelf tables, the `Book` model, `list_books`, `get_book` and the views of
 [Routing, steps 1 to 5](https://github.com/caligrafy/caligrafy-quill/wiki/2.-Routing#definingroutes).
 
 <br/>
@@ -16,13 +16,13 @@ Before you start: the Bookshelf tables, the `Book` model, `list_books`, `get_boo
 ```
 
 Claude writes one capability per action, swaps the routes, removes the controller, and runs `php caligrafer.php test`.
-Ask the `caligrafy-reviewer` agent to review it: it flags controllers where a declared route fits.
+Ask the `caligrafy-reviewer` agent to review it, because it flags controllers where a declared route fits.
 
 <br/>
 
 ## 1. Pick the route type
 
-Most actions are not web-only. Choose the narrowest line that says what the action does:
+Most actions are not web-only. Choose the narrowest line that says what the action does.
 
 | The action | Declare it with |
 |---|---|
@@ -35,7 +35,7 @@ Most actions are not web-only. Choose the narrowest line that says what the acti
 | answers JSON to programs | [`Route::capability`](https://github.com/caligrafy/caligrafy-quill/wiki/Route-Capability-and-REST) |
 | chooses between a view and a redirect, reads the session, signs someone in | [`Route::action`](https://github.com/caligrafy/caligrafy-quill/wiki/Route-Action) |
 
-The action below chooses between a redirect and a view: a `Route::action`.
+The action below chooses between a redirect and a view, so it becomes a `Route::action`.
 
 <br/>
 
@@ -77,7 +77,7 @@ Route::get('/authors/{author_id}/books', 'BookController@byAuthor');
 ## 3. Write the capability
 
 Run `docker compose exec dev-box php caligrafer.php service Bookshelf/OpenAuthorBooks`, and make
-`application/services/Bookshelf/OpenAuthorBooks.php` read:
+`application/services/Bookshelf/OpenAuthorBooks.php` read as follows.
 
 ```php
 <?php
@@ -110,27 +110,27 @@ class OpenAuthorBooks extends Service
 }
 ```
 
-**What moves, and how:**
+The table shows what moves, and how.
 
 | In the controller | In the web-only capability |
 | --- | --- |
 | `$this->call('x', $input)` | `$this->capability('x', $input, $context)` |
 | `$this->request->fetch('id')`, `$this->request->parameters()` | an input declared in `$rules` |
-| `view('X', $data)`, with `'authorized' => authorized()` by hand | `Web::view('X', $data)`: `$authorized` and `$user` are given |
+| `view('X', $data)`, with `'authorized' => authorized()` by hand | `Web::view('X', $data)`, which gives `$authorized` and `$user` |
 | `redirect('/x'); return;` | `return Web::redirect('/x');` |
 | `http_response_code(422); return api($data);` | `return Web::json($data, 422);` |
 | `header('X: y');` | `Web::text('...')->header('X', 'y')`, on any `Web` |
 | `guard('permissions', 1);` | `'level' => 1` on the route, or `level: 1` on the capability |
-| `try { ... } catch (ServiceError $e)` | nothing, unless you answer it yourself: `Route::action` sends it back like a form |
-| `$_SESSION`, `authorized()`, `user()` | the same, a web-only capability may read them |
-| a form and `=csrf()` | the same: a form's `POST` needs its token |
-| a file: `uploadFile($this->request->files('x'))` | a `file` rule in `$rules`: `handle()` gets the URL |
+| `try { ... } catch (ServiceError $e)` | nothing, unless you answer it yourself, because `Route::action` sends it back like a form |
+| `$_SESSION`, `authorized()`, `user()` | the same, since a web-only capability may read them |
+| a form and `=csrf()` | the same, since a form's `POST` needs its token |
+| a file with `uploadFile($this->request->files('x'))` | a `file` rule in `$rules`, and `handle()` gets the URL |
 
 <br/>
 
 ## 4. Swap the route
 
-In `application/config/routing/web.php`, replace the `Route::get` line with:
+In `application/config/routing/web.php`, replace the `Route::get` line with this one.
 
 ```php
     Route::action('/authors/{author_id}/books', 'open_author_books', ['back' => '/books']);
@@ -140,7 +140,7 @@ In `application/config/routing/web.php`, replace the `Route::get` line with:
 
 ## 5. Remove the controller and try it
 
-Delete `application/controllers/BookController.php`, then run:
+Delete `application/controllers/BookController.php`, then run these commands.
 
 ```bash
 curl -s -i http://localhost:8080/authors/3/books | grep -iE "^HTTP|^Location"
@@ -149,31 +149,32 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8080/authors/9/books
 curl -s -i http://localhost:8080/authors/abc/books | grep -iE "^HTTP|^Location"
 ```
 
-They print `302` with `Location: http://localhost:8080/books/5` (one book), `200` (two books), `200` (the list with
-"No books yet.": nobody has the id 9) and `302` to `/books` (`author_id` must be an integer: the `back` option, with
-the message in `flash('error')`).
+They print `302` with `Location: http://localhost:8080/books/5` (one book), then `200` (two books), then `200` (the list
+with "No books yet.", because nobody has the id 9). The last one prints `302` to `/books`, because `author_id` must be an
+integer and the `back` option sends the person there with the message in `flash('error')`.
 
 **Check**
 
 - [ ] `/authors/3/books` redirects to `/books/5`, and `/authors/abc/books` to `/books`, not `500`.
-- [ ] `php caligrafer.php call open_author_books author_id=3` answers `not_found`: only the route reaches it.
+- [ ] `php caligrafer.php call open_author_books author_id=3` answers `not_found`, because only the route reaches it.
 - [ ] `grep -n BookController application/config/routing/web.php` prints nothing.
-- [ ] `php caligrafer.php test` passes; a test of the action uses `$this->action(...)`, not `$this->call(...)`.
+- [ ] `php caligrafer.php test` passes. A test of the action uses `$this->action(...)`, not `$this->call(...)`.
 
 <br/>
 
 ## Common mistakes
 
-+ **Everything made web-only**: a web-only capability is reached by `Route::action` only. Work that REST, the JS client
++ **Everything made web-only.** A web-only capability is reached by `Route::action` only. Work that REST, the JS client
   or agents also need stays a plain capability, called with `$this->capability()`.
-+ **A JSON call without `X-CSRF-Token`**: `401` `[ERROR 1004]`, as on the controller route it replaces.
++ **A JSON call without `X-CSRF-Token`** answers `401` `[ERROR 1004]`, as on the controller route it replaces.
 + **Moving the examples that ship in `application/controllers/core/`** (`AdminController`, `AuthController`,
-  `AIController`, `ClientController`, `WatsonController`): they work; leave them, or replace their lines with
+  `AIController`, `ClientController`, `WatsonController`) is not needed. They work, so leave them, or replace their lines with
   `Route::auth`, `Route::page('/apps/{appName}', 'Client/app', ['query' => ['app' => 'index']])` and `Route::bots()`.
 
 ## Related pages
 
-+ [Controllers](https://github.com/caligrafy/caligrafy-quill/wiki/8.-Controllers): the controllers you may still have
++ [Controllers](https://github.com/caligrafy/caligrafy-quill/wiki/8.-Controllers) for the controllers you may still have
+
 + [Everything else: `Route::action`](https://github.com/caligrafy/caligrafy-quill/wiki/Route-Action)
 + [Declarative routes](https://github.com/caligrafy/caligrafy-quill/wiki/Declarative-Routes#controller)
 + [Testing your app](https://github.com/caligrafy/caligrafy-quill/wiki/Testing-Your-App#helpers)

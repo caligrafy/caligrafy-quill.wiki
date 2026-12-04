@@ -1,7 +1,7 @@
-Two options of `#[Capability(...)]` say what a capability does to the data: `readOnly: true` (it changes nothing) and
-`destructive: true` (it deletes or overwrites). They are promises the channels act on: where a capability may be used,
-what is audited, and whether an agent or the assistant asks the person first. A capability with neither **writes**.
-Since 2.1.0.
+Two options of `#[Capability(...)]` say what a capability does to the data. With `readOnly: true` it changes nothing,
+and with `destructive: true` it deletes or overwrites. Every channel acts on these promises. They decide where a
+capability may be used, what is audited, and whether an agent or the assistant asks the person first. A capability with
+neither option **writes**. Since 2.1.0.
 
 <br/>
 
@@ -12,23 +12,23 @@ Since 2.1.0.
 /caligrafy-quill:new-capability delete_book books:write destructive: only administrators (level 1)
 ```
 
-**Check** before you say OK: `php caligrafer.php capabilities` shows `read`, `writes` or `destroys` in the third column,
-as you expect.
+**Check** the result before you say OK. `php caligrafer.php capabilities` should show `read`, `writes` or `destroys` in
+the third column, as you expect.
 
 <br/>
 
 ## By hand
 
 `php caligrafer.php service Bookshelf/ListBooks --scope books:read --read-only` writes `readOnly: true`. There is no flag
-for `destructive`: add it to the attribute.
+for `destructive`, so you add it to the attribute yourself.
 
 ```php
 #[Capability(name: 'list_books', description: 'Lists the books of the catalog, sorted by title, 20 per page.', scope: 'books:read', readOnly: true)]
 #[Capability(name: 'delete_book', description: 'Deletes a book of the catalog for good, with its loans and its tags. Returns the id of the deleted book.', scope: 'books:write', level: 1, destructive: true)]
 ```
 
-(one attribute per class). Declare only what is true: `readOnly` on a capability that writes would let a page or a link
-change data without a trace in the audit log.
+Each class carries one attribute. Declare only what is true, because `readOnly` on a capability that writes would let a
+page or a link change data without a trace in the audit log.
 
 <br/>
 
@@ -36,9 +36,9 @@ change data without a trace in the audit log.
 
 | Where | A read-only capability | Any other |
 | --- | --- | --- |
-| The audit log | written only when it is refused | every call: success and refusal |
-| `Route::page(..., ['data' => [...]])` | can be page data | refused: `LogicException` "changes data, and opening a page must not" |
-| `Route::download` | can be downloaded | refused: `LogicException` "changes data, and opening a link must not" |
+| The audit log | written only when it is refused | every call, success and refusal |
+| `Route::page(..., ['data' => [...]])` | can be page data | refused with `LogicException` "changes data, and opening a page must not" |
+| `Route::download` | can be downloaded | refused with `LogicException` "changes data, and opening a link must not" |
 | REST with the session cookie | no CSRF token needed | needs `X-CSRF-Token` (403 without it) |
 | REST `POST` | `200` | `201` |
 | MCP | `"readOnlyHint": true` | `"readOnlyHint": false` |
@@ -48,25 +48,25 @@ change data without a trace in the audit log.
 
 ## <a name="destructive"></a>What `destructive: true` changes
 
-+ **MCP**: `"destructiveHint": true` on the tool (only when it is not also read-only), and the server's `initialize`
-  instructions tell the agent: "Tools marked destructive delete or overwrite data: confirm with the user first."
-+ **`php caligrafer.php capabilities`**: `destroys` instead of `writes`; `GET /capabilities` and `--json` give
++ **MCP** marks the tool with `"destructiveHint": true` (only when it is not also read-only). The server's `initialize`
+  instructions tell the agent "Tools marked destructive delete or overwrite data: confirm with the user first."
++ **`php caligrafer.php capabilities`** shows `destroys` instead of `writes`. `GET /capabilities` and `--json` give
   `"destructive": true`.
-+ **The JS client**: the function's comment says `destructive`.
-+ **Snap**: the card is a `destroy` risk (a `write` one without it); like every change, it runs only once the person has
-  confirmed its Ask: Confirm card.
++ **The JS client** says `destructive` in the function's comment.
++ **Snap** gives the card a `destroy` risk (a `write` one without the option). Like every change, it runs only once the
+  person has confirmed its Ask: Confirm card.
 
-Nothing else differs: the checks, the validation and the audit are those of every capability that writes.
+Nothing else differs. The checks, the validation and the audit are those of every capability that writes.
 
 <br/>
 
 ## <a name="snap"></a>Snap and the assistant
 
 In [Snap](https://github.com/caligrafy/caligrafy-quill/wiki/Snap-Cards-and-the-Assistant), nothing that changes data runs
-from a card until the person confirms it: a capability that is not read-only answers an **Ask: Confirm** card with a
-one-time token bound to that person, that capability and those inputs, for 10 minutes. The confirmed change is written to
-the audit log as `snap_confirm`. The assistant (Claude) may call only the read-only capabilities the person may call, to
-look things up; a change it proposes comes back as its Confirm card. A slow read-only capability declared
+from a card until the person confirms it. A capability that is not read-only answers with an **Ask: Confirm** card,
+which carries a one-time token bound to that person, that capability and those inputs for 10 minutes. The confirmed
+change is written to the audit log as `snap_confirm`. The assistant (Claude) may call only the read-only capabilities the
+person may call, to look things up. A change it proposes comes back as its Confirm card. A slow read-only capability declared
 [`async: true`](https://github.com/caligrafy/caligrafy-quill/wiki/Async-Capabilities) is proposed as a task instead of
 being run in the turn.
 
@@ -78,7 +78,7 @@ Reference: [`Capabilities::call()`](https://github.com/caligrafy/caligrafy-quill
 
 ## Common mistakes
 
-+ **A capability that is not read-only as page data** (G83): refused. Pages show read-only capabilities; forms use
++ **A capability that is not read-only as page data** (G83) is refused. Pages show read-only capabilities, and forms use
   `Route::form`.
 
 <br/>

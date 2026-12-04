@@ -1,7 +1,7 @@
-A [query](https://github.com/caligrafy/caligrafy-quill/wiki/Queries) runs when you ask for its rows: `get()` for every
-row, `first()` and `find()` for one, `value()` and `pluck()` for a value or a column, `count()` and `exists()` for a
-number or a yes, `chunk()` for many rows in parts, `paginate()` for a page. What you get is **arrays** from
-`Database::table()` and **models** from a model class. Since 2.19.0.
+A [query](https://github.com/caligrafy/caligrafy-quill/wiki/Queries) of the query builder runs only when you ask for its
+rows. `get()` gives every row, `first()` and `find()` give one, `value()` and `pluck()` give a value or a column,
+`count()` and `exists()` give a number or a yes, `chunk()` reads many rows in parts and `paginate()` gives a page. A
+query on `Database::table()` returns **arrays**, and a query on a model class returns **models**. Since 2.19.0.
 
 ```php
 use Caligrafy\Database;
@@ -22,7 +22,7 @@ $count = Book::where('author_id', 2)->count();                     // 2
 Claude reads the row with `Book::find($input['id'])` (or `with(...)->find(...)`) and throws
 `ServiceError::notFound(...)` when it is `null`.
 
-**Check:** `php caligrafer.php call get_book id=999` answers `not_found`, not an empty `data`.
+**Check.** `php caligrafer.php call get_book id=999` answers `not_found`, not an empty `data`.
 
 <br/>
 
@@ -30,15 +30,15 @@ Claude reads the row with `Book::find($input['id'])` (or `with(...)->find(...)`)
 
 1. **Arrays or models.** `Database::table('books')` gives arrays, one per row. `Book::query()`, or a call of the query
    builder on the model class (`Book::where(...)`, `Book::find(3)`, `Book::with(...)`, `Book::first()`,
-   `Book::paginate(20)`...), gives `Book` models, on the model's table: the class name in lower case plus `s`
+   `Book::paginate(20)`...), gives `Book` models, on the model's table. That table is the class name in lower case plus `s`
    (`Book` -> `books`), unless the class declares `protected static $tableName = 'book_reviews';`.
-2. **Switch between them.** `arrays()` keeps a model query's rows as arrays; `models(Book::class)` turns a
-   `Database::table()` query's rows into models:
+2. **Switch between them.** `arrays()` keeps a model query's rows as arrays, and `models(Book::class)` turns
+   the rows of a `Database::table()` query into models:
     ```php
     Book::query()->select('id', 'title')->arrays()->get();        // [['id' => 1, 'title' => 'A Wizard of Earthsea'], ...]
     Database::table('books')->models(Book::class)->get();         // Book models
     ```
-3. **One row or nothing.** In a capability, a missing row is a refusal:
+3. **One row or nothing.** In a capability, a missing row is a refusal, so throw one when `find()` gives `null`:
     ```php
     $book = Book::find($input['id']);
     if (!$book) {
@@ -49,7 +49,7 @@ Claude reads the row with `Book::find($input['id'])` (or `with(...)->find(...)`)
 
 <br/>
 
-## <a name="get"></a>Reference: getting the rows
+## <a name="get"></a>Reference for getting the rows
 
 | To get | Call | Returns |
 |---|---|---|
@@ -65,14 +65,14 @@ Claude reads the row with `Book::find($input['id'])` (or `with(...)->find(...)`)
 
 + `pluck()` also takes a count of `withCount()` or a relation of `with()`:
   `Author::withCount('books')->pluck('books_count', 'name')` gives `['Ursula K. Le Guin' => 2, ...]`.
-+ `chunk()` reads in `id` order unless the query has an order; the function gets the rows and the number of the part
-  (from 1), and returning `false` stops.
++ `chunk()` reads in `id` order unless the query has an order. The function gets the rows and the number of the part
+  (from 1), and returning `false` stops the reading.
 + `count()`, `exists()`, `value()` and `pluck()` of a column run one small query, without the relations and without
   models.
 
 <br/>
 
-## <a name="models"></a>Reference: models and arrays
+## <a name="models"></a>Reference for models and arrays
 
 | Query | Rows |
 |---|---|
@@ -81,19 +81,19 @@ Claude reads the row with `Book::find($input['id'])` (or `with(...)->find(...)`)
 | `->arrays()` | arrays (undoes the models) |
 | `->models(Book::class)` | instances of a class that extends `Caligrafy\Model` (another class is refused) |
 
-A model has every property its class declares: with `select()`, the other columns are `null`, and a capability returns
+A model has every property its class declares. With `select()`, the other columns are `null`, and a capability returns
 them, `null`s included. For only the columns you selected, add `arrays()`.
 
 <br/>
 
 ## Common mistakes
 
-+ **`Book::find()` with a `find()` of your own in the model** (G122): `Book::find(1)` then fails with "Non-static method
++ **`Book::find()` with a `find()` of your own in the model** (G122). `Book::find(1)` then fails with "Non-static method
   cannot be called statically". Leave it out, or write `Book::query()->find(1)`.
-+ **A table the class name does not give** (G123): `BookReview` reads `bookreviews`; declare
++ **A table the class name does not give** (G123). `BookReview` reads `bookreviews`, so declare
   `protected static $tableName = 'book_reviews';`.
-+ **Selected columns with models** (G138): add `arrays()`.
-+ **A query inside a `foreach`** over rows: load the related rows with
++ **Selected columns with models** (G138). Add `arrays()` to get only the columns you selected.
++ **A query inside a `foreach`** over rows. Load the related rows with
   [`with()`](https://github.com/caligrafy/caligrafy-quill/wiki/Query-Builder-Eager-Loading) instead.
 
 <br/>

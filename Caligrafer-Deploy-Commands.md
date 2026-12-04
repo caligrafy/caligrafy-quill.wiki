@@ -1,6 +1,6 @@
 The **deploy commands** of [Caligrafer](https://github.com/caligrafy/caligrafy-quill/wiki/Caligrafer) put a project
-online: `deploy` prepares the database at each start in production, `cloud` runs the project on Caligrafy Cloud, and
-`generatekeys` and `generateapikey` make keys for another environment.
+online. `deploy` prepares the database at each start in production. `cloud` runs the project on Caligrafy Cloud, the
+hosting service for apps built with Caligrafy. `generatekeys` and `generateapikey` make keys for another environment.
 
 <br/>
 
@@ -15,7 +15,7 @@ online: `deploy` prepares the database at each start in production, `cloud` runs
 runs `cloud create`, adds the deploy key, runs `cloud deploy` and checks the app online. `deploy --own-server` checks the
 project and prepares it for your own server, and deploys nothing.
 
-**Check** before you say OK: `php caligrafer.php cloud status bookshelf` says `running`, and
+**Check** before you say OK. `php caligrafer.php cloud status bookshelf` says `running`, and
 `https://bookshelf.caligrafy.com` opens.
 
 <br/>
@@ -28,7 +28,7 @@ docker compose exec dev-box php caligrafer.php cloud create bookshelf
 docker compose exec dev-box php caligrafer.php cloud deploy bookshelf
 ```
 
-(without Docker, drop `docker compose exec dev-box`). The whole walk-through is
+Without Docker, drop `docker compose exec dev-box`. The whole walk-through is in
 [Deploying to Caligrafy Cloud](https://github.com/caligrafy/caligrafy-quill/wiki/Deploying-to-Caligrafy-Cloud).
 
 <br/>
@@ -53,7 +53,7 @@ php caligrafer.php deploy --wait 120      # wait up to 2 minutes for the databas
   OK    Migrations: up to date
 ```
 
-The production image runs it before Apache starts. What it does, line by line, is
+The production image runs it before Apache starts. What it does, line by line, is explained in
 [The deploy step](https://github.com/caligrafy/caligrafy-quill/wiki/The-Deploy-Step). It exits with `1` when the
 database could not be prepared, and `0` when it is ready or `DB_ACTIVATE` is not `true`.
 
@@ -69,8 +69,8 @@ refuses, with its message.
 
 | Command | What it does |
 | --- | --- |
-| `cloud login` | prints a code and opens `https://deploy.caligrafy.com/cli?code=...` in your browser: approve the code there, and the command collects the token |
-| `cloud login --no-browser` | the same without opening the browser: open the address it prints |
+| `cloud login` | prints a code and opens `https://deploy.caligrafy.com/cli?code=...` in your browser. Approve the code there, and the command collects the token |
+| `cloud login --no-browser` | the same without opening the browser, so open the address it prints |
 | `cloud login --token cq_...` | takes a token created on the dashboard |
 | `cloud login --paste` | asks for that token at a prompt |
 | `cloud account` | your email and credits |
@@ -83,26 +83,26 @@ refuses, with its message.
 ```
 
 The token is kept in `.caligrafy/cloud.json` (ignored by git, never in the image). `CALIGRAFY_CLOUD_TOKEN` gives one
-instead, and `CALIGRAFY_CLOUD_URL` points to another service. In the Docker `dev-box` the browser does not open: open the
-address it printed.
+instead, and `CALIGRAFY_CLOUD_URL` points to another service. In the Docker `dev-box` the browser does not open, so open
+the address it printed yourself.
 
 ### Apps
 
 | Command | What it does |
 | --- | --- |
-| `cloud create <name> [--repo <url>] [--branch <b>]` | the app, built from a GitHub repository: the project's `origin` remote when `--repo` is missing (read from `.git/config` in the `dev-box`, which has no `git`) |
+| `cloud create <name> [--repo <url>] [--branch <b>]` | the app, built from a GitHub repository, which is the project's `origin` remote when `--repo` is missing (read from `.git/config` in the `dev-box`, which has no `git`) |
 | `cloud key <name>` | the read-only deploy key of an app built from a private repository, printed alone (for `> key.pub`) and saved in `.caligrafy/<name>-deploy-key.pub` |
 | `cloud deploy <name> [--no-wait]` | builds and starts it, and follows the build up to 15 minutes unless `--no-wait` |
-| `cloud apps` | your apps: name, status, address and time left |
+| `cloud apps` | your apps, with name, status, address and time left |
 | `cloud status <name>` | one app's status and time left, and `[password protected]` when it is locked |
 | `cloud logs <name>` | the deploy step's lines, then what the app prints |
 | `cloud logs <name> --jobs` | the latest runs of every scheduled job |
 | `cloud jobs <name>` | its scheduled jobs, their last and next runs |
 | `cloud jobs <name> run <job>` | runs one now (it starts within a minute) |
 | `cloud jobs <name> history <job> [--limit 20]` | the runs of one job, with their output |
-| `cloud delete <name> --yes` | the app, its database and files, for good; without `--yes` it only says what it would delete |
+| `cloud delete <name> --yes` | the app, its database and files, for good. Without `--yes` it only says what it would delete |
 
-A private repository: `create` prints the deploy key and the command that adds it,
+For a private repository, `create` prints the deploy key and the command that adds it,
 `gh repo deploy-key add .caligrafy/<name>-deploy-key.pub --title "Caligrafy Cloud"`. Add it before `cloud deploy`.
 A failed build prints the last 30 lines of its log.
 
@@ -114,14 +114,14 @@ A failed build prints the last 30 lines of its log.
 | `cloud secret list <name>` | the names of its settings (never their values) |
 | `cloud secret delete <name> KEY` | removes one, applied at the next deploy |
 
-The database settings, the keys, `APP_URL` and `LEGACY_API_KEY=false` are written for the app; your settings cannot
+The database settings, the keys, `APP_URL` and `LEGACY_API_KEY=false` are written for the app, and your settings cannot
 replace them.
 
 ### Time and credits
 
 | Command | What it does |
 | --- | --- |
-| `cloud extend <name> week\|month\|year` | 2, 5 or 50 credits of time online, added to what is left; a paused app starts again |
+| `cloud extend <name> week\|month\|year` | 2, 5 or 50 credits of time online, added to what is left. A paused app starts again |
 | `cloud credits 5\|10\|25\|50` | prints the Stripe page that buys credits (1 credit = 1 USD) |
 
 ### The marketplace
@@ -147,24 +147,24 @@ php caligrafer.php generateapikey     #  API_KEY=... for the APP_KEY of .env
 ```
 
 + `generatekeys` makes a new `APP_KEY` (32 random bytes, base64) and the `API_KEY` encrypted from it. Use it for another
-  environment (a production `.env`), or to replace a leaked `APP_KEY`: changing it signs everyone out and revokes every
+  environment (a production `.env`), or to replace a leaked `APP_KEY`. Changing it signs everyone out and revokes every
   legacy API key.
 + `generateapikey` gives the `API_KEY` of the `APP_KEY` in `.env`. Legacy API keys are all the same key and cannot be
-  revoked one by one: for programs and agents, use [`token`](https://github.com/caligrafy/caligrafy-quill/wiki/Caligrafer-Agent-Commands#token).
+  revoked one by one. For programs and agents, use [`token`](https://github.com/caligrafy/caligrafy-quill/wiki/Caligrafer-Agent-Commands#token).
 + Both print the keys and write nothing. `initialize` already writes the keys of a new project.
 
 <br/>
 
 ## Common mistakes
 
-+ **`cloud deploy <name> | tail` looks fine** (G89): the pipe hides the exit code of a refused deploy. Run it whole.
-+ **`deploy` answers *has no time left*** (G90): every new app is free for its first 30 minutes from its first deploy;
-  then `cloud extend <name> week`.
-+ **The build fails** (G69): `composer.lock` is missing or older than `composer.json`. Run `composer update` and commit
++ **`cloud deploy <name> | tail` looks fine** (G89). The pipe hides the exit code of a refused deploy, so run it whole.
++ **`deploy` answers *has no time left*** (G90). Every new app is free for its first 30 minutes from its first deploy.
+  After that, run `cloud extend <name> week`.
++ **The build fails** (G69). `composer.lock` is missing or older than `composer.json`. Run `composer update` and commit
   the lock file.
-+ **Pages get `[ERROR 1004]` online** (G87): Caligrafy Cloud turns the legacy API key off. Pages call their routes with
-  the session (`apiHeaders()`, the JS client).
-+ **A password-protected app answers a redirect** (G114): until it is offered to the marketplace, a locked app sends
++ **Pages get `[ERROR 1004]` online** (G87). Caligrafy Cloud turns the legacy API key off, so pages call their routes
+  with the session (`apiHeaders()`, the JS client).
++ **A password-protected app answers a redirect** (G114). Until it is offered to the marketplace, a locked app sends
   visitors to the unlock page and API calls get `401`.
 
 <br/>

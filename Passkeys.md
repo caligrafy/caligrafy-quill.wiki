@@ -1,9 +1,9 @@
 A **passkey** (WebAuthn) is a key pair kept by the person's device (Touch ID, Windows Hello, Android, a security key or
 a password manager) and unlocked with its biometrics or PIN. The private key never leaves the device and a passkey works
-only on the domain it was made for: it cannot be phished or replayed. `Caligrafy\Passkey` (on
-[lbuchs/webauthn](https://github.com/lbuchs/WebAuthn)) checks them on the server, `PasskeyClient`
+only on the domain it was made for, so it cannot be phished or replayed. Caligrafy handles both sides of a passkey.
+`Caligrafy\Passkey` (on [lbuchs/webauthn](https://github.com/lbuchs/WebAuthn)) checks them on the server, `PasskeyClient`
 (`public/js/services/passkey.js`) runs them in the browser, and `Route::auth(['passkeys' => true])` declares the four
-endpoints. In `Route::auth` since 2.19.0.
+endpoints. They are in `Route::auth` since 2.19.0.
 
 <br/>
 
@@ -13,7 +13,7 @@ endpoints. In `Route::auth` since 2.19.0.
 "people can add a passkey once signed in, and sign in with it"
 ```
 
-For face sign-in with liveness and passkeys, say *"face sign-in with liveness and passkeys"*: Claude follows the
+For face sign-in with liveness and passkeys, say *"face sign-in with liveness and passkeys"*. Claude then follows the
 plugin's face login recipe ([Face detection and face login](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.2-Face-Detection-and-Face-Recognition#face-login)).
 
 **Check**
@@ -25,10 +25,10 @@ plugin's face login recipe ([Face detection and face login](https://github.com/c
 
 ## By hand
 
-Before you start: the authentication module (`Auth::authentication('User', 'users');` in `web.php`).
+Before you start, turn on the authentication module (`Auth::authentication('User', 'users');` in `web.php`).
 
 1. **The table.** Add it with a [migration](https://github.com/caligrafy/caligrafy-quill/wiki/Migrations)
-   (`php caligrafer.php migrate make add_passkeys`), with the statement of the face login recipe:
+   (`php caligrafer.php migrate make add_passkeys`) that holds the statement of the face login recipe.
     ```sql
     CREATE TABLE IF NOT EXISTS passkeys (
       id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -46,14 +46,14 @@ Before you start: the authentication module (`Auth::authentication('User', 'user
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     ```
    then `php caligrafer.php migrate`.
-2. **The endpoints**, in `application/config/routing/web.php`:
+2. **The endpoints.** Declare them in `application/config/routing/web.php`.
     ```php
     Route::auth(['home' => '/', 'passkeys' => true]);
     ```
    It declares `POST /passkey/register/options`, `/passkey/register` (signed in), `/passkey/login/options` and
    `/passkey/login`.
 3. **The browser.** Load `passkey.js` (`APP_SERVICE_ROOT` is the address of `public/js/services/`) and call the
-   endpoints with the session's `X-CSRF-Token` header. In a client app page, `apiHeaders()` gives it:
+   endpoints with the session's `X-CSRF-Token` header. In a client app page, `apiHeaders()` gives it.
     ```js
     // <script src="<?php echo APP_SERVICE_ROOT.'passkey.js'; ?>"></script>
     const config = { headers: apiHeaders() };   // the session and its X-CSRF-Token
@@ -64,7 +64,7 @@ Before you start: the authentication module (`Auth::authentication('User', 'user
     await axios.post(env.home + 'passkey/login', await PasskeyClient.get(login), config);
     ```
    `PasskeyClient.supported()` says whether the browser has passkeys at all.
-4. **In production**, set in `.env` (they are not in `.env.example`):
+4. **In production**, set these two values in `.env` (they are not in `.env.example`).
     ```bash
     PASSKEY_RP_ID=example.com
     PASSKEY_ORIGIN=https://www.example.com
@@ -74,22 +74,22 @@ Before you start: the authentication module (`Auth::authentication('User', 'user
 
 <br/>
 
-## <a name="endpoints"></a>Reference: the endpoints of `Route::auth`
+## <a name="endpoints"></a>The endpoints of `Route::auth`
 
 | Endpoint | Who | Answers |
 |---|---|---|
-| `POST /passkey/register/options` | signed in | `200` the options for `PasskeyClient.create()`; `401` *Sign in first* |
+| `POST /passkey/register/options` | signed in | `200` the options for `PasskeyClient.create()`, or `401` *Sign in first* |
 | `POST /passkey/register` | signed in | `201` `{"passkey": {"name": ...}}` (the optional `name` field, *Passkey* by default) |
-| `POST /passkey/login/options` | anyone | `200` the options for `PasskeyClient.get()`: any passkey of the site, no username to type |
-| `POST /passkey/login` | anyone | `200` `{"user": {"id", "username", "permissions"}}`, a new session id and CSRF token, signed in by `passkey`; `401` *Unknown account* |
+| `POST /passkey/login/options` | anyone | `200` the options for `PasskeyClient.get()`, which accept any passkey of the site with no username to type |
+| `POST /passkey/login` | anyone | `200` `{"user": {"id", "username", "permissions"}}`, a new session id and CSRF token, signed in by `passkey`, or `401` *Unknown account* |
 
 Every one needs the `X-CSRF-Token` header (`403` without it). A passkey error answers its status (`400` a failed
 registration, `409` *This passkey is already registered*, `401` a failed sign-in) with `{"error": ...}`. The `level`
-option of `Route::auth` applies: someone below it is refused like an unknown account.
+option of `Route::auth` applies, so someone below it is refused like an unknown account.
 
 <br/>
 
-## <a name="class"></a>Reference: `Caligrafy\Passkey`
+## <a name="class"></a>The `Caligrafy\Passkey` class
 
 ```text
 Registration (signed in):  registrationOptions($id, $username) -> navigator.credentials.create() -> register($response, $id)
@@ -97,33 +97,34 @@ Sign-in:                   authenticationOptions([$id])        -> navigator.cred
 ```
 
 + `new Passkey($rpName = APP_NAME, $rpId = PASSKEY_RP_ID or the request host, $origin = PASSKEY_ORIGIN or APP_PROTOCOL://host, $table = 'passkeys')`.
-+ `registrationOptions($userId, $userName, $displayName = null)`: the user id is the WebAuthn user handle, never an
++ `registrationOptions($userId, $userName, $displayName = null)` takes the user id as the WebAuthn user handle, never an
   email or a name. `register($response, $userId, $name = null)` stores the credential and returns it without its public
-  key. `authenticationOptions($userId = null)`: `null` lets the browser offer any discoverable passkey of the site.
-  `authenticate($response)` returns the id of the user who owns the passkey. `remove($userId, $credentialId)`,
-  `credentials($userId)`.
+  key. In `authenticationOptions($userId = null)`, `null` lets the browser offer any discoverable passkey of the site.
+  `authenticate($response)` returns the id of the user who owns the passkey. The class also has
+  `remove($userId, $credentialId)` and `credentials($userId)`.
 + The challenge of each ceremony is kept in the session, used once, and expires after `$timeout` (120 s).
   `$userVerification` and `$residentKey` are `required`.
 + To store the credentials elsewhere, extend `Passkey` and override `credentials()`, `findCredential()`,
   `saveCredential()` and `touchCredential()`.
 
-Every method: [API: Caligrafy\Passkey](https://github.com/caligrafy/caligrafy-quill/wiki/API-Auth#passkey).
+Every method is in [API: Caligrafy\Passkey](https://github.com/caligrafy/caligrafy-quill/wiki/API-Auth#passkey).
 
 <br/>
 
 ## Common mistakes
 
-+ **`Route::auth(['passkeys' => true])` and the face login recipe's passkey routes both declared**: the recipe's
-  `Route::action` lines replace it; declare one of them.
-+ **No `PASSKEY_RP_ID`/`PASSKEY_ORIGIN` in production**: the request host is used; set both (G42).
-+ **`http://` on a server**: passkeys need `https`, except on `localhost`.
-+ **Calling the endpoints without `X-CSRF-Token`**: `403`.
++ **`Route::auth(['passkeys' => true])` and the face login recipe's passkey routes both declared.** The recipe's
+  `Route::action` lines replace it, so declare only one of them.
++ **No `PASSKEY_RP_ID`/`PASSKEY_ORIGIN` in production.** The request host is used instead, so set both (G42).
++ **`http://` on a server.** Passkeys need `https`, except on `localhost`.
++ **Calling the endpoints without `X-CSRF-Token`** answers `403`.
 
 <br/>
 
 ## Related pages
 
-+ [Sign-in, users and tokens](https://github.com/caligrafy/caligrafy-quill/wiki/9.1-Authentication#routeauth): `Route::auth`
++ [Sign-in, users and tokens](https://github.com/caligrafy/caligrafy-quill/wiki/9.1-Authentication#routeauth) for `Route::auth`
 + [Face detection and face login](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.2-Face-Detection-and-Face-Recognition#passkeys)
-+ [How to sign in through another site](https://github.com/caligrafy/caligrafy-quill/wiki/How-To-Sign-In-Through-Another-Site#signedinby): `AuthRoutes::signedInBy()`
++ [How to sign in through another site](https://github.com/caligrafy/caligrafy-quill/wiki/How-To-Sign-In-Through-Another-Site#signedinby) for `AuthRoutes::signedInBy()`
+
 + [API: Caligrafy\Passkey](https://github.com/caligrafy/caligrafy-quill/wiki/API-Auth#passkey)

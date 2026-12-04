@@ -1,7 +1,7 @@
-How to add a **password reset by email**: a `/forgot` page that emails a link, valid one hour, that works once, and a
-`/reset/{token}` page that sets the new password. `Route::auth` has no password reset (the shipped `users` table has no
-email address), so it takes two capabilities, four routes and two views, and no controller. The database never holds
-the link: only its SHA-256 hash. Since 2.19.0.
+This page shows how to add a **password reset by email**. A `/forgot` page emails a link that is valid for one hour and
+works once, and a `/reset/{token}` page sets the new password. `Route::auth` has no password reset, because the shipped
+`users` table has no email address. The reset therefore takes two capabilities, four routes and two views, and no
+controller. The database never holds the link, only its SHA-256 hash. This recipe works since 2.19.0.
 
 <br/>
 
@@ -20,8 +20,8 @@ the link: only its SHA-256 hash. Since 2.19.0.
 
 ## By hand
 
-**1. The tables.** They hold data: add them with a [migration](https://github.com/caligrafy/caligrafy-quill/wiki/Migrations). Run
-`docker compose exec dev-box php caligrafer.php migrate make add_password_resets`, and write in the file it names:
+**1. The tables.** The app already holds data, so add them with a [migration](https://github.com/caligrafy/caligrafy-quill/wiki/Migrations). Run
+`docker compose exec dev-box php caligrafer.php migrate make add_password_resets`, and write this in the file it names:
 
 ```sql
 -- add_password_resets
@@ -39,12 +39,12 @@ CREATE TABLE IF NOT EXISTS password_resets (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 ```
 
-Run `docker compose exec dev-box php caligrafer.php migrate`. People need an address in `users.email`: ask for it at
+Run `docker compose exec dev-box php caligrafer.php migrate`. People need an address in `users.email`, so ask for it at
 sign-up (`Route::auth`'s `register` option names your own capability) or on an account page. When the `username` column holds
 the address ([Signing in with an email](https://github.com/caligrafy/caligrafy-quill/wiki/How-To-Sign-In-with-an-Email)), leave out the `ALTER TABLE` statement and read
 `->where('username', strtolower($input['email']))` in `request_password_reset` below.
 
-**2. The capabilities.** `application/services/Account/RequestPasswordReset.php`:
+**2. The capabilities.** The first one is `application/services/Account/RequestPasswordReset.php`:
 
 ```php
 <?php
@@ -102,7 +102,7 @@ class RequestPasswordReset extends Service
 }
 ```
 
-`application/services/Account/ResetPassword.php`:
+The second one is `application/services/Account/ResetPassword.php`:
 
 ```php
 <?php
@@ -157,7 +157,7 @@ class ResetPassword extends Service
     ]);
 ```
 
-**4. The views.** `application/views/Account/forgot.pug`:
+**4. The views.** The first view is `application/views/Account/forgot.pug`:
 
 ```pug
 extends ../default/master/site
@@ -179,7 +179,7 @@ block content
       button.btn.btn-primary(type='submit') Email me a link
 ```
 
-`application/views/Account/reset.pug`:
+The second view is `application/views/Account/reset.pug`:
 
 ```pug
 extends ../default/master/site
@@ -207,7 +207,7 @@ block content
 Add a link to `/forgot` in `application/views/Auth/login.pug`.
 
 **5. Try it.** With `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` in `.env`, the link arrives by email. To try
-the page with no mail server, make a link by hand, in phpMyAdmin (`http://localhost:8077`):
+the page with no mail server, make a link by hand in phpMyAdmin (`http://localhost:8077`):
 
 ```sql
 INSERT INTO password_resets (user_id, token_hash, expires_at)
@@ -215,13 +215,14 @@ VALUES (1, SHA2(REPEAT('a', 64), 256), UTC_TIMESTAMP() + INTERVAL 1 HOUR);
 ```
 
 Open `http://localhost:8080/reset/` followed by 64 times the letter `a`. Two different passwords come back with "The two
-passwords are not the same"; two equal ones land on `/login` with "Your password is changed. Sign in with it.", and the
-new password signs in. Open the link again and send it: "This link no longer works: ask for a new one".
+passwords are not the same". Two equal ones land on `/login` with "Your password is changed. Sign in with it.", and the
+new password signs in. Open the link again and send it, and the page answers "This link no longer works: ask for a new
+one".
 
 **Check**
 
 + `/forgot` says the same for an address that exists and one that does not.
-+ A `link` field added to the form changes nothing: `inputs` writes it.
++ A `link` field added to the form changes nothing, because `inputs` writes it.
 + The link works once. Changing the password also ends the person's open sessions (their row changed).
 + `php caligrafer.php capabilities` lists both, and neither is an MCP tool (`mcp: false`).
 
@@ -234,7 +235,7 @@ new password signs in. Open the link again and send it: "This link no longer wor
 | `new Throttle(5, 3600)`, `Throttle::key('password-reset', $ip, $email)` | 5 requests an hour per address and email, then nothing more is sent ([API](https://github.com/caligrafy/caligrafy-quill/wiki/API-Routing#throttle)) |
 | the same answer whether the address exists or not | nobody learns which addresses have an account |
 | `hash('sha256', $token)` | the database never holds the link |
-| `'inputs' => fn () => [...]` | `link` and `ip` come from the server; a field the form adds is replaced ([`Route::form`](https://github.com/caligrafy/caligrafy-quill/wiki/Declarative-Routes#form)) |
+| `'inputs' => fn () => [...]` | `link` and `ip` come from the server, and a field the form adds is replaced ([`Route::form`](https://github.com/caligrafy/caligrafy-quill/wiki/Declarative-Routes#form)) |
 | `$context->channel` web or cli, `mcp: false` | the reset is asked for on the page, never by an agent |
 | `User::hashPassword()` | the new password is stored with `password_hash()` |
 | `same` | the two passwords must match before the capability runs |
@@ -245,10 +246,11 @@ new password signs in. Open the link again and send it: "This link no longer wor
 
 ## Common mistakes
 
-+ **The email never arrives**: `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` must be in `.env`.
-+ **A `link` field in the form**: it changes nothing, `inputs` writes it; never build the link from what the form sent.
-+ **The flash message is gone** (G129): it lasts one request; `success` and `back` must be the pages that show it.
-+ **The tables in `create_db.sql` of an app that runs**: add them with a migration, which runs once (G120).
++ **The email never arrives.** `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` must be in `.env`.
++ **A `link` field in the form.** It changes nothing, because `inputs` writes it. Never build the link from what the form
+  sent.
++ **The flash message is gone** (G129). It lasts one request, so `success` and `back` must be the pages that show it.
++ **The tables in `create_db.sql` of an app that runs.** Add them with a migration, which runs once (G120).
 
 <br/>
 

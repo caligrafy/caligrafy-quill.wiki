@@ -1,6 +1,7 @@
-[Caligrafy Cloud](https://deploy.caligrafy.com) puts a project online at `https://<name>.caligrafy.com`: it builds the
-project from its GitHub repository with its own `Dockerfile`, gives it a MySQL database, its keys, its `.env` and the
-volumes it needs, and runs its scheduled jobs. Every new app is free for its first 30 minutes online. Since 2.4.0.
+[Caligrafy Cloud](https://deploy.caligrafy.com) is a hosting service for applications built with the Caligrafy
+framework. It puts a project online at `https://<name>.caligrafy.com`. It builds the project from its GitHub repository
+with its own `Dockerfile`, gives it a MySQL database, its keys, its `.env` and the volumes it needs, and runs its
+scheduled jobs. Every new app is free for its first 30 minutes online. Since 2.4.0.
 
 <br/>
 
@@ -10,13 +11,13 @@ volumes it needs, and runs its scheduled jobs. Every new app is free for its fir
 /caligrafy-quill:ship bookshelf
 ```
 
-It commits, creates the GitHub repository and pushes (your SSH key, else HTTPS with the GitHub CLI, else a code to
-approve in your browser), signs in to Caligrafy Cloud with an approval in your browser, creates the app, adds its deploy
+The `ship` skill commits, creates the GitHub repository and pushes (with your SSH key, else HTTPS with the GitHub CLI,
+else a code to approve in your browser). It then signs in to Caligrafy Cloud with an approval in your browser, creates the app, adds its deploy
 key, deploys it and checks it online. You approve in the browser, and say yes before credits are spent.
 
-**Check** before you say OK:
+**Check** these before you say OK:
 + `php caligrafer.php cloud status bookshelf` says `running`, with the time left;
-+ `https://bookshelf.caligrafy.com` opens; sign-in and a form work there;
++ `https://bookshelf.caligrafy.com` opens, and sign-in and a form work there;
 + `git ls-files` lists no `.env`, `.env.php` or `.env.production`.
 
 <br/>
@@ -36,11 +37,11 @@ docker compose exec dev-box php caligrafer.php doctor --only project          # 
 ```
 
 Every `create_db.sql` must be safe to run again ([The deploy step](https://github.com/caligrafy/caligrafy-quill/wiki/The-Deploy-Step#scripts)),
-`composer.lock` committed, and a Vite single page application built (`npm run build` in `public/<name>`, `dist/`
+`composer.lock` must be committed, and a Vite single page application must be built (`npm run build` in `public/<name>`, `dist/`
 committed).
 
 **2. An account.** Create it at [deploy.caligrafy.com](https://deploy.caligrafy.com/signup) (your email is your
-username; the same account signs in to caligrafy.com) and open the link of the confirmation email.
+username, and the same account signs in to caligrafy.com) and open the link of the confirmation email.
 
 **3. Your code on GitHub.**
 
@@ -61,7 +62,8 @@ docker compose exec dev-box php caligrafer.php cloud login
  https://deploy.caligrafy.com/cli?code=...
 ```
 
-Open the address (in the Docker server the browser does not open by itself), check that the code is the same, approve.
+Open the address (in the Docker server the browser does not open by itself), check that the code is the same, and
+approve.
 The command then prints ` Signed in as you@example.com (... credits). The token is in .caligrafy/cloud.json (git-ignored).`
 
 **5. Create the app.**
@@ -77,7 +79,7 @@ docker compose exec dev-box php caligrafer.php cloud create bookshelf
 
 It reads the repository from the project's `origin` remote (`--repo <url>` names another, `--branch <b>` another
 branch). A **private** repository gets a read-only deploy key, printed and saved in
-`.caligrafy/bookshelf-deploy-key.pub`: add it on GitHub before deploying,
+`.caligrafy/bookshelf-deploy-key.pub`. Add it on GitHub before deploying, either with
 
 ```bash
 gh repo deploy-key add .caligrafy/bookshelf-deploy-key.pub -R <owner>/<repo> --title "Caligrafy Cloud"
@@ -96,9 +98,9 @@ docker compose exec dev-box php caligrafer.php cloud secret list bookshelf
 Each one is stored encrypted, never shown again, and applied at the next deploy.
 
 **Email works out of the box.** An app with no `MAIL_HOST` of its own sends through Caligrafy Cloud's mail, from
-`<name>-app@caligrafy.com` with the app's name as the sender: sign-up confirmations, password resets, notifications and
-the emails of its jobs. Its page on Caligrafy Cloud says so under *Settings*. To send from your own domain, set
-`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` with `cloud secret set`: your own mail
+`<name>-app@caligrafy.com` with the app's name as the sender. This covers sign-up confirmations, password resets,
+notifications and the emails of its jobs. Its page on Caligrafy Cloud says so under *Settings*. To send from your own domain, set
+`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` with `cloud secret set`. Your own mail
 then replaces Caligrafy Cloud's entirely. Cloud's mail comes with a limit of emails per hour for each app
 (`MAIL_RATE_PER_HOUR`, Caligrafy Quill 2.30.0+), so that one app cannot stop email for the others.
 
@@ -116,7 +118,7 @@ docker compose exec dev-box php caligrafer.php cloud deploy bookshelf
 It follows the build for up to 15 minutes (`--no-wait` returns at once). A failed build prints the last 30 lines of
 its log.
 
-**8. Check it.** Open `https://bookshelf.caligrafy.com`, sign in, send a form. Then:
+**8. Check it.** Open `https://bookshelf.caligrafy.com`, sign in and send a form. Then run these:
 
 ```bash
 docker compose exec dev-box php caligrafer.php cloud status bookshelf      # running, the time left
@@ -139,16 +141,16 @@ docker compose exec dev-box php caligrafer.php cloud extend bookshelf month   # 
 | --- | --- |
 | Free time | every new app, its first 30 minutes online from its first deploy |
 | Credits | 1 credit = 1 USD, in packs of 5, 10, 25 or 50, paid with Stripe |
-| Time online | a week: 2 credits; a month: 5; a year: 50; added to what is left |
-| When the time ends | the app is paused (its address shows a paused page) and you get an email; its data is kept 7 days, then deleted |
+| Time online | 2 credits a week, 5 a month or 50 a year, added to what is left |
+| When the time ends | the app is paused (its address shows a paused page) and you get an email, and its data is kept 7 days, then deleted |
 | Limits | 5 apps per account, 256 MB of memory and a quarter of a CPU per app |
-| Settings | `.env` written by Cloud, with your `cloud secret` values; yours cannot replace the database settings and keys |
+| Settings | `.env` written by Cloud, with your `cloud secret` values, which cannot replace the database settings and keys |
 | Email | sent through Caligrafy Cloud from `<name>-app@caligrafy.com`, unless you set your own `MAIL_HOST` |
-| Scheduled jobs | read at each deploy from the `caligrafy-schedule` line of the deploy step; `cloud jobs` shows them |
-| Sign-in for the command line | `.caligrafy/cloud.json`, or `CALIGRAFY_CLOUD_TOKEN`; `CALIGRAFY_CLOUD_URL` for another service |
-| AI agents | `https://deploy.caligrafy.com/mcp` with a token of the dashboard (*Command line and AI agents*): list, deploy and extend your apps |
+| Scheduled jobs | read at each deploy from the `caligrafy-schedule` line of the deploy step, and shown by `cloud jobs` |
+| Sign-in for the command line | `.caligrafy/cloud.json`, or `CALIGRAFY_CLOUD_TOKEN`, with `CALIGRAFY_CLOUD_URL` for another service |
+| AI agents | `https://deploy.caligrafy.com/mcp` with a token of the dashboard (*Command line and AI agents*), to list, deploy and extend your apps |
 
-Every `cloud` command is on [Caligrafer: deploy commands](https://github.com/caligrafy/caligrafy-quill/wiki/Caligrafer-Deploy-Commands#cloud).
+Every `cloud` command is described on [Caligrafer deploy commands](https://github.com/caligrafy/caligrafy-quill/wiki/Caligrafer-Deploy-Commands#cloud).
 
 **A password until it is on the marketplace.** The app's page has a *Password* section that locks the app with a
 password you share (off by default). Each browser types it once, for 30 days. While locked, pages send visitors to
@@ -156,10 +158,10 @@ password you share (off by default). Each browser types it once, for 30 days. Wh
 `[password protected]`. Locking or unlocking restarts the app (2 to 5 minutes). Offering the app to the marketplace
 removes the password for good ([Selling your app](https://github.com/caligrafy/caligrafy-quill/wiki/Putting-it-Online#marketplace)).
 
-**On the marketplace: 15-minute trials.** Once its listing is published, visitors try the app for 15 minutes (one try
+**Trials of 15 minutes on the marketplace.** Once its listing is published, visitors try the app for 15 minutes (one try
 per browser without an account, 3 per account, then the app's page on caligrafy.com with its Buy panel open). Its
 owner, its maker, its buyers and the administrators are never limited. The limit applies to everyone else who opens
-the app, its own users included (G172): an app people really use belongs on the marketplace only if that is what you
+the app, its own users included (G172). An app people really use belongs on the marketplace only if that is what you
 want for them. Webhooks, REST clients and agents are not limited.
 
 <br/>
@@ -168,14 +170,14 @@ want for them. Webhooks, REST clients and agents are not limited.
 
 | You see | Why, and what to do |
 | --- | --- |
-| The build fails | `cloud logs <name>`: usually `composer.lock` missing or out of date (G69): `composer update`, commit it |
+| The build fails | run `cloud logs <name>`; usually `composer.lock` is missing or out of date (G69), so run `composer update` and commit it |
 | Cloud cannot read a private repository | the deploy key is not added on GitHub (`cloud key <name>` prints it again) |
 | `deploy` answers *has no time left (its free 30 minutes are used)* | `cloud extend <name> week` (2 credits), then deploy again (G90) |
-| `cloud deploy ... \| tail` says nothing went wrong | a pipe hides the exit code (G89): run it whole |
-| Pages work locally, their calls get `[ERROR 1004] Access Denied` online | the legacy API key is off on Cloud (G87): call the routes with `apiHeaders()` or the JS client |
+| `cloud deploy ... \| tail` says nothing went wrong | a pipe hides the exit code (G89), so run it whole |
+| Pages work locally, their calls get `[ERROR 1004] Access Denied` online | the legacy API key is off on Cloud (G87), so call the routes with `apiHeaders()` or the JS client |
 | The address shows a paused page | its time ended, it is deploying, or there is no app with that name |
-| `cloud login` waits and nothing opens | it runs in the Docker server: open the address it printed |
-| Stripe emails about failing test-mode webhooks once live | a test-mode endpoint still points at the production address (G115): create the endpoint in live mode, set its `whsec_...` as `STRIPE_WEBHOOK_SECRET`, and remove the test one |
+| `cloud login` waits and nothing opens | it runs in the Docker server, so open the address it printed |
+| Stripe emails about failing test-mode webhooks once live | a test-mode endpoint still points at the production address (G115), so create the endpoint in live mode, set its `whsec_...` as `STRIPE_WEBHOOK_SECRET`, and remove the test one |
 
 <br/>
 
@@ -184,7 +186,7 @@ want for them. Webhooks, REST clients and agents are not limited.
 + [Putting it online](https://github.com/caligrafy/caligrafy-quill/wiki/Putting-it-Online)
 + [The production image](https://github.com/caligrafy/caligrafy-quill/wiki/The-Production-Image) · [The deploy step](https://github.com/caligrafy/caligrafy-quill/wiki/The-Deploy-Step)
 + [Deploying to your own server](https://github.com/caligrafy/caligrafy-quill/wiki/Deploying-to-Your-Own-Server)
-+ [Caligrafer: deploy commands](https://github.com/caligrafy/caligrafy-quill/wiki/Caligrafer-Deploy-Commands)
++ [Caligrafer deploy commands](https://github.com/caligrafy/caligrafy-quill/wiki/Caligrafer-Deploy-Commands)
 
 <br/><br/>
 >[Back to the documentation](https://github.com/caligrafy/caligrafy-quill/wiki)

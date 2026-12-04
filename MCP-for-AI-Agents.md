@@ -1,6 +1,6 @@
 [MCP](https://modelcontextprotocol.io), the Model Context Protocol, is how AI agents such as Claude Code and Cursor use
-tools. With `Route::mcp('/mcp')` every capability is a tool: its name, its description, its input schema, and hints that
-say whether it only reads or destroys data. An agent sees only the tools its token allows, and its calls go through the
+tools. With `Route::mcp('/mcp')` every capability becomes a tool, with its name, its description, its input schema,
+and hints that say whether it only reads or destroys data. An agent sees only the tools its token allows, and its calls go through the
 same checks, validation and audit as everyone else's. Since 2.1.0.
 
 <br/>
@@ -14,29 +14,29 @@ same checks, validation and audit as everyone else's. Since 2.1.0.
 Claude adds `Route::mcp('/mcp')` to `web.php` when agents need it, creates a token with the scopes they need (shown once),
 and checks `tools/list` and `tools/call`.
 
-**Check** before you say OK:
-+ `tools/list` with the agent's token lists the tools you expect, and not the ones its scopes do not allow;
-+ an invalid `tools/call` answers `"isError": true` with a message per field.
+**Check** these points before you say OK.
++ `tools/list` with the agent's token lists the tools you expect, and not the ones its scopes do not allow.
++ An invalid `tools/call` answers `"isError": true` with a message per field.
 
 <br/>
 
 ## By hand
 
-1. **The route.** In `application/config/routing/web.php`, before `Route::run();`:
+1. **The route.** Add it in `application/config/routing/web.php`, before `Route::run();`.
     ```php
     Route::mcp('/mcp');   // AI agents: personal access tokens only
     ```
-2. **A token.** `docker compose exec dev-box php caligrafer.php token create "Bookshelf agent" --scopes books:read,books:write`
+2. **A token.** Create one with `docker compose exec dev-box php caligrafer.php token create "Bookshelf agent" --scopes books:read,books:write`
    ([Personal access tokens](https://github.com/caligrafy/caligrafy-quill/wiki/Personal-Access-Tokens)).
-3. **Connect Claude Code** over HTTP:
+3. **Connect Claude Code** over HTTP.
     ```bash
     claude mcp add --transport http bookshelf http://localhost:8080/mcp --header "Authorization: Bearer cq_..."
     ```
-   or over stdio, the agent starting the server itself in the project folder:
+   Or connect it over stdio, so that the agent starts the server itself in the project folder.
     ```bash
     claude mcp add bookshelf -- docker compose exec -T dev-box php caligrafer.php mcp
     ```
-4. **Try it as an agent does**, one JSON-RPC message per request:
+4. **Try it as an agent does**, with one JSON-RPC message per request.
     ```bash
     curl -s -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" \
          -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' http://localhost:8080/mcp
@@ -52,8 +52,8 @@ and checks `tools/list` and `tools/call`.
 
 ## <a name="tools"></a>From capabilities to tools
 
-`tools/list` gives one tool per capability the token may call (`Capabilities::available()`): public ones, and those whose
-scope and level it passes. Web-only capabilities and those declared `mcp: false` are left out.
+`tools/list` gives one tool per capability the token may call (`Capabilities::available()`). These are the public
+ones, and those whose scope and level the token passes. Web-only capabilities and those declared `mcp: false` are left out.
 
 ```json
 {"name": "create_book", "title": "Create book", "description": "Adds a book to the Bookshelf catalog and returns it with its id and its author. The author must already exist: use list_authors to find author_id.",
@@ -70,13 +70,13 @@ scope and level it passes. Web-only capabilities and those declared `mcp: false`
 | --- | --- |
 | `name` | the capability's `name` |
 | `title` | the name with spaces, capitalized (`create_book`: Create book) |
-| `description` | the capability's `description`: write it for an agent, with what it returns and where to find the ids it needs |
+| `description` | the capability's `description`. Write it for an agent, with what it returns and where to find the ids it needs |
 | `inputSchema` | its `$rules` and `$descriptions` ([Capability inputs](https://github.com/caligrafy/caligrafy-quill/wiki/Capability-Inputs#schema)) |
 | `readOnlyHint` | `readOnly` |
 | `destructiveHint` | `destructive`, when it is not also read-only |
 | `openWorldHint` | always `false` |
 
-`initialize` answers the server's name (`APP_NAME`), the framework version and these instructions for the agent: "Tools
+`initialize` answers the server's name (`APP_NAME`), the framework version and these instructions for the agent. "Tools
 are the capabilities of this application that your token allows. Tools marked destructive delete or overwrite data:
 confirm with the user first."
 
@@ -85,21 +85,23 @@ in `content[0].text` and the object in `structuredContent` (a list is given as `
 result with `"isError": true` and the same error as REST, so the agent can read the reason and correct itself. A tool the
 token cannot see, or one that does not exist, answers the JSON-RPC error `-32602` `Unknown tool: <name>`.
 
-<a name="mcpfalse"></a>**`mcp: false`** keeps a capability out of the tools: one only a browser can use, such as a push
-subscription. REST still reaches it.
+<a name="mcpfalse"></a>**`mcp: false`** keeps a capability out of the tools. Use it for a capability only a browser can
+use, such as a push subscription. REST still reaches it.
 
 <br/>
 
 ## <a name="http"></a>Over HTTP: `Route::mcp`
 
-+ `POST` only, one JSON-RPC 2.0 message per request (no batches), answered in JSON (no event stream): `initialize`,
-  `ping`, `tools/list`, `tools/call`. A notification (no `id`) gets `202` and no body. `GET` and `DELETE` answer `405`.
-+ Protocol versions `2025-11-25`, `2025-06-18`, `2025-03-26`, `2024-11-05`; any other request gets the first.
-+ **Personal access tokens only**, never the session or the legacy key. Without a valid token: `401`,
++ It takes `POST` only, one JSON-RPC 2.0 message per request (no batches), answered in JSON (no event stream). The
+  methods are `initialize`, `ping`, `tools/list` and `tools/call`. A notification (no `id`) gets `202` and no body.
+  `GET` and `DELETE` answer `405`.
++ It speaks the protocol versions `2025-11-25`, `2025-06-18`, `2025-03-26` and `2024-11-05`. A request for any other
+  version gets the first.
++ It takes **personal access tokens only**, never the session or the legacy key. Without a valid token it answers `401`,
   `WWW-Authenticate: Bearer error="invalid_token"` and `{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Unauthorized: send Authorization: Bearer <personal access token>"}}`.
-+ A browser request from another site (an `Origin` header) is refused with `403 Origin not allowed`, against DNS
-  rebinding. Allowed: no `Origin` (agents), the application's own host, and the origins of `MCP_ALLOWED_ORIGINS` in `.env`
-  (comma separated, such as `MCP_ALLOWED_ORIGINS=https://inspector.example`).
++ A browser request from another site (an `Origin` header) is refused with `403 Origin not allowed`, which protects
+  against DNS rebinding. A request is allowed with no `Origin` (agents), from the application's own host, or from the
+  origins of `MCP_ALLOWED_ORIGINS` in `.env` (comma separated, such as `MCP_ALLOWED_ORIGINS=https://inspector.example`).
 + A message that is not JSON, or not one JSON-RPC request, answers `400`.
 
 <br/>
@@ -107,7 +109,7 @@ subscription. REST still reaches it.
 ## <a name="stdio"></a>Over stdio: `php caligrafer.php mcp`
 
 One JSON-RPC message per line on standard input, one answer per line on standard output. Without a token it has full
-access, like any command you run yourself, and says so on standard error:
+access, like any command you run yourself, and says so on standard error with
 `caligrafer mcp: no token, full local access (set CALIGRAFY_TOKEN to limit it)`. With `CALIGRAFY_TOKEN=cq_...` (or
 `--token cq_...`) it has the rights of that token. For agents that reach the application over the network, use
 `Route::mcp` and a token.
@@ -120,10 +122,10 @@ Reference: [`Route::mcp()`](https://github.com/caligrafy/caligrafy-quill/wiki/AP
 
 ## Common mistakes
 
-+ **Sending the legacy key to MCP** (G56): 401. MCP takes tokens only.
-+ **`webOnly: true` on a feature agents need** (G143): it is not a tool. Keep the work in a plain capability.
-+ **`register_user` over MCP** (G81): refused; sign-up is the sign-up page.
-+ **No page to create tokens online** (G79): agents cannot connect to a deployed application without one.
++ **Sending the legacy key to MCP** (G56) answers 401. MCP takes tokens only.
++ **`webOnly: true` on a feature agents need** (G143) keeps it from being a tool. Keep the work in a plain capability.
++ **`register_user` over MCP** (G81) is refused, because sign-up happens on the sign-up page.
++ **No page to create tokens online** (G79) means agents cannot connect to a deployed application.
 
 <br/>
 

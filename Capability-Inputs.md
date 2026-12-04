@@ -1,5 +1,5 @@
-A capability declares its inputs with three arrays of its class: `$rules` (what is accepted), `$filters` (how it is
-cleaned) and `$descriptions` (what each input is). The same three arrays validate every call, whatever the channel,
+A capability declares its inputs with three arrays of its class. `$rules` says what is accepted, `$filters` how each
+input is cleaned and `$descriptions` what each input is. The same three arrays validate every call, whatever the channel,
 and become the **JSON Schema** that AI agents, the JS client and `GET /capabilities` see. Since 2.1.0.
 
 <br/>
@@ -10,12 +10,12 @@ and become the **JSON Schema** that AI agents, the JS client and `GET /capabilit
 /caligrafy-quill:new-capability create_book books:write: add a book (title up to 200 characters, published year from 1450 to this year, optional summary, an existing author)
 ```
 
-Claude writes a rule for every input, a `trim` filter for the text ones and a description for each, written for an
-agent ("The id of its author (list_authors)").
+Claude writes a rule for every input, a `trim` filter for the text ones and a description for each. The descriptions
+are written for an agent ("The id of its author (list_authors)").
 
-**Check** before you say OK:
-+ every input `handle()` reads is in `$rules` (with `''` when it has no rule);
-+ `php caligrafer.php capabilities --json` shows the schema you expect;
+**Check** these points before you say OK.
++ Every input `handle()` reads is in `$rules`, with `''` when it has no rule.
++ `php caligrafer.php capabilities --json` shows the schema you expect.
 + `php caligrafer.php call <name>` with a wrong value answers a message for that field.
 
 <br/>
@@ -53,7 +53,7 @@ class CreateBook extends Service
 }
 ```
 
-`php caligrafer.php call create_book title=Dune` answers a message per field:
+`php caligrafer.php call create_book title=Dune` answers a message per field.
 ```json
 {
     "error": {
@@ -66,27 +66,27 @@ class CreateBook extends Service
     }
 }
 ```
-REST answers the same body with `422`, MCP as a tool result with `"isError": true`, a form goes back with
-`errors('published_year')`.
+REST answers the same body with `422`, and MCP answers it as a tool result with `"isError": true`. A form goes back
+with `errors('published_year')`.
 
 <br/>
 
 ## <a name="validate"></a>What happens to the inputs
 
-`Service::validate()` runs before `handle()`, on every channel:
+`Service::validate()` runs before `handle()`, on every channel, in these steps.
 
-1. **Keep** only the inputs named in `$rules`. Any other key the caller sends is dropped: an input without a rule is
+1. **Keep** only the inputs named in `$rules`. Any other key the caller sends is dropped, so an input without a rule is
    listed with `''`.
-2. **Files** (the `file` rule, 2.19.0): web pages and REST save the uploaded file and give the capability its public
-   URL; MCP and the command line send a URL or a path, whose extension is checked. `required_file` (or
-   `required|file`) with nothing sent is refused: "The Cover field needs a file".
-3. **Numbers** (2.21.8): an input whose rule has `integer`, `numeric`, `float`, `min_numeric` or `max_numeric` never takes a
-   list or `true`/`false`: "The Year field must be a number".
+2. **Files** use the `file` rule (2.19.0). Web pages and REST save the uploaded file and give the capability its public
+   URL. MCP and the command line send a URL or a path, whose extension is checked. `required_file` (or
+   `required|file`) with nothing sent is refused with "The Cover field needs a file".
+3. **Numbers** are checked since 2.21.8. An input whose rule has `integer`, `numeric`, `float`, `min_numeric` or
+   `max_numeric` never takes a list or `true`/`false`, and answers "The Year field must be a number".
 4. **Filter**, then **validate** with the [validation rules](https://github.com/caligrafy/caligrafy-quill/wiki/6.-Validation)
    (GUMP). `$filters` apply only to declared inputs.
 5. Anything wrong throws `ServiceError::invalid([field => message])`. Otherwise `handle()` gets the clean inputs.
 
-`$rules` with `unique` and `exists` read the database (`exists,authors.id`); `current_year` in `min_numeric` and
+`$rules` with `unique` and `exists` read the database (`exists,authors.id`). `current_year` in `min_numeric` and
 `max_numeric` is the year of today.
 
 <br/>
@@ -94,7 +94,7 @@ REST answers the same body with `422`, MCP as a tool result with `"isError": tru
 ## <a name="schema"></a>From the rules to the JSON Schema
 
 `Capabilities::schema('create_book')` (and `schemaFromRules($rules, $descriptions)`) gives an object schema with
-`"additionalProperties": false`:
+`"additionalProperties": false`. Each rule maps to the schema as follows.
 
 | Rule | Schema |
 | --- | --- |
@@ -107,8 +107,8 @@ REST answers the same body with `422`, MCP as a tool result with `"isError": tru
 | `file`, `required_file` | `"description": "The URL or the path of a file"` (`required_file` also in `required`) |
 | `$descriptions[input]` | `"description"`, over the one above |
 
-A string keeps only its `format` and lengths, a number only its `minimum` and `maximum`. A rule argument that is not a
-number (`max_len` with nothing after it) is left out of the schema. The `create_book` above becomes:
+A string keeps only its `format` and lengths, and a number only its `minimum` and `maximum`. A rule argument that is
+not a number (`max_len` with nothing after it) is left out of the schema. The `create_book` above becomes this schema.
 
 ```json
 {"type": "object", "properties": {
@@ -128,14 +128,14 @@ Reference: [`Service::validate()`](https://github.com/caligrafy/caligrafy-quill/
 
 ## Common mistakes
 
-+ **An input with no rule** (G52): it never reaches `handle()`. List it in `$rules`, with `''` when it has no rule.
-+ **Forgetting `php caligrafer.php client` after changing the rules**: the Vue app's functions keep the old input types.
++ **An input with no rule** (G52) never reaches `handle()`. List it in `$rules`, with `''` when it has no rule.
++ **Forgetting `php caligrafer.php client` after changing the rules** leaves the Vue app's functions with the old input types.
 
 <br/>
 
 ## Related pages
 
-+ [Validation rules](https://github.com/caligrafy/caligrafy-quill/wiki/6.-Validation): every rule and filter
++ [Validation rules](https://github.com/caligrafy/caligrafy-quill/wiki/6.-Validation) lists every rule and filter
 + [Declarative routes: file inputs](https://github.com/caligrafy/caligrafy-quill/wiki/Declarative-Routes#files)
 + [The capability attribute](https://github.com/caligrafy/caligrafy-quill/wiki/Capability-Attribute) · [Refusing a call](https://github.com/caligrafy/caligrafy-quill/wiki/Refusing-a-Call-ServiceError)
-+ [MCP for AI agents](https://github.com/caligrafy/caligrafy-quill/wiki/MCP-for-AI-Agents): where agents read the schema
++ [MCP for AI agents](https://github.com/caligrafy/caligrafy-quill/wiki/MCP-for-AI-Agents) shows where agents read the schema

@@ -1,8 +1,8 @@
 A **card view** makes a [Snap](https://github.com/caligrafy/caligrafy-quill/wiki/Snap-Cards-and-the-Assistant) card
-that shows data (a list, a record) look like your app: `application/views/snap/<capability>.pug` is a small Pug view,
-in your own markup and classes, that the server renders inside the card. Without one, the card shows the part of a page
-marked for it, or a card designed for its data in your design system. A card never shows a whole page. Since 2.25.0
-(the `data-snap` mark and designed cards since 2.24.0).
+that shows data (a list, a record) look like your app. The file `application/views/snap/<capability>.pug` is a small
+Pug view, in your own markup and classes, that the server renders inside the card. Without one, the card shows the part
+of a page marked for it, or a card designed for its data in your design system. A card never shows a whole page. Card
+views exist since 2.25.0, and the `data-snap` mark and designed cards since 2.24.0.
 
 <br/>
 
@@ -25,7 +25,7 @@ class).
 
 ## By hand
 
-1. **Write the card view.** It is named after a read-only capability: `application/views/snap/list_books.pug`. Its
+1. **Write the card view.** It is named after a read-only capability, as in `application/views/snap/list_books.pug`. Its
    first line names the page it was made from and that page's fingerprint
    (`shasum application/views/Bookshelf/books.pug | cut -c1-8`):
     ```pug
@@ -38,7 +38,7 @@ class).
                         a(href="{$home}books/{$b['id']}", data-snap-open='get_book', data-snap-input=json_encode(array('id' => $b['id'])))= $b['title']
                     p.cq-row-meta= $b['author']['name'] . ', ' . $b['published_year']
     ```
-   Pug in Caligrafy is PHP: strings join with `.`, never `+`.
+   Pug in Caligrafy is PHP, so strings join with `.`, never `+`.
 2. **Check it.**
     ```bash
     php caligrafer.php snap views
@@ -50,41 +50,42 @@ class).
       [!!] list_books                 Bookshelf/books.pug changed since its card view was made: write it again
       [--] get_user                   no card view: a card designed from its data
     ```
-   `snap views` exits 1 when a card view is stale; `php caligrafer.php doctor` warns too (*Snap card views*).
+   `snap views` exits 1 when a card view is stale, and `php caligrafer.php doctor` warns too (*Snap card views*).
 
 <br/>
 
-## <a name="variables"></a>Reference: what a card view gets
+## <a name="variables"></a>What a card view gets
 
 | Variable | What it is |
 |---|---|
-| `$rows`, `$page` | for a list: its rows, and `page`, `pages`, `total` of a `paginate()` page |
+| `$rows`, `$page` | for a list, its rows, and `page`, `pages`, `total` of a `paginate()` page |
 | `$record` | for one record |
 | `$result` | what the capability returned, pages included, as plain arrays |
 | `$input` | the card's inputs |
-| `$card` | the card: its `capability` and `title` |
+| `$card` | the card, with its `capability` and `title` |
 | `$home`, `$authorized`, `$user` | the address of the application (ending with `/`), whether someone is signed in, who |
 
 A link with `data-snap-open="<capability>"` and `data-snap-input='{"id":7}'` opens that card in the conversation
-instead of leaving it. A card view is inserted as HTML: its `<script>` tags do not run (G163).
+instead of leaving it. A card view is inserted as HTML, so its `<script>` tags do not run (G163).
 
 <br/>
 
-## <a name="order"></a>Reference: how a Show card looks, best first
+## <a name="order"></a>How a Show card looks, best first
 
-`Caligrafy\Snap\Views` ([API](https://github.com/caligrafy/caligrafy-quill/wiki/API-Snap#snap-views)) decides:
+`Caligrafy\Snap\Views` ([API](https://github.com/caligrafy/caligrafy-quill/wiki/API-Snap#snap-views)) decides, in this order:
 
-1. **Its card view**: `application/views/snap/<capability>.pug`, or the view the hint `card` names
-   (`'card' => 'snap/list_books'`, under `application/views`); `'card' => false` for none. One that fails to render
-   falls back to the designed card, and its error goes to the PHP log.
-2. **The part of its page marked for it**: on the view of a `Route::page` whose first data is this capability, the
-   element with `data-snap="<capability>"` is shown alone, in a frame sized to it. A whole page only when the hint
-   `view` names it (`'view' => 'Bookshelf/book'`); `'view' => false` for none.
-3. **A card designed for its data** (`Caligrafy\Snap\Designer`), in your design system: the `--design-*` tokens of
-   [`DESIGN_STYLE`](https://github.com/caligrafy/caligrafy-quill/wiki/Design-Styles), else Caligrafy's. A record becomes
-   a hero (its name, a line under it, badges with a tone), a few numbers, its details, its text and its tags; a list
-   becomes rows. Who designs it: the hint `design` when you give one; else Claude, with `ANTHROPIC_API_KEY`, from a
-   sample of the data, once per shape of data (kept 30 days in the cache); else rules from the names of the fields.
+1. **Its card view.** This is `application/views/snap/<capability>.pug`, or the view the hint `card` names
+   (`'card' => 'snap/list_books'`, under `application/views`). Write `'card' => false` for none. A card view that fails
+   to render falls back to the designed card, and its error goes to the PHP log.
+2. **The part of its page marked for it.** On the view of a `Route::page` whose first data is this capability, the
+   element with `data-snap="<capability>"` is shown alone, in a frame sized to it. A whole page shows only when the hint
+   `view` names it (`'view' => 'Bookshelf/book'`). Write `'view' => false` for none.
+3. **A card designed for its data** (`Caligrafy\Snap\Designer`), in your design system. It uses the `--design-*` tokens
+   of [`DESIGN_STYLE`](https://github.com/caligrafy/caligrafy-quill/wiki/Design-Styles), else Caligrafy's. A record
+   becomes a hero (its name, a line under it, badges with a tone), a few numbers, its details, its text and its tags, and
+   a list becomes rows. The hint `design` decides the design when you give one. Otherwise Claude designs it, with
+   `ANTHROPIC_API_KEY`, from a sample of the data, once per shape of data (kept 30 days in the cache). Without either,
+   rules from the names of the fields decide.
 
 ```php
 'search_books' => array('card' => 'snap/list_books'),   // the same rows as the catalog: its card view
@@ -94,20 +95,20 @@ instead of leaving it. A card view is inserted as HTML: its `<script>` tags do n
     'badge' => array('path' => 'status', 'tones' => array('away' => 'warning')))),   // a designed card, by hand
 ```
 
-The `design` hint: `title`, `subtitle`, `eyebrow`, `image`, `badges` (`badge` for a list), `stats`, `fields`, `text`,
-`tags` (`meta` for a list), each a field name or `array('path' => ..., 'label' => ..., 'format' => ..., 'tones' => array(...))`.
-Formats: `text`, `number`, `money`, `percent`, `date`, `datetime`, `bool`, `email`, `url`; tones: `success`, `warning`,
-`danger`, `info`, `neutral` (`Designer::FORMATS`, `Designer::TONES`).
+The `design` hint takes `title`, `subtitle`, `eyebrow`, `image`, `badges` (`badge` for a list), `stats`, `fields`, `text`
+and `tags` (`meta` for a list). Each is a field name or `array('path' => ..., 'label' => ..., 'format' => ..., 'tones' => array(...))`.
+The formats are `text`, `number`, `money`, `percent`, `date`, `datetime`, `bool`, `email` and `url`, and the tones are
+`success`, `warning`, `danger`, `info` and `neutral` (`Designer::FORMATS`, `Designer::TONES`).
 
 <br/>
 
 ## Common mistakes
 
-+ **A card view does not show.** It must be named after a read-only capability; run `php caligrafer.php snap views`.
++ **A card view does not show.** It must be named after a read-only capability. Run `php caligrafer.php snap views` to check.
 + **A card looked like a whole page on 2.24, and designed since 2.25.0.** Give it a card view, or mark the part with
   `data-snap` (G163).
 + **A class of a built stylesheet does nothing.** With Tailwind, a card view can only use classes the build already has.
-+ **`+` between strings** in Pug: Caligrafy renders Pug with PHP; join with `.`.
++ **`+` between strings** in Pug. Caligrafy renders Pug with PHP, so join with `.`.
 
 <br/>
 

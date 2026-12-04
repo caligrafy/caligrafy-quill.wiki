@@ -1,10 +1,10 @@
-How to build a **sign-up page of your own**: a page for visitors only that asks for a username and a password typed
-twice, asks to accept the terms, creates the account with the `register_user` capability the authentication module
-ships, and signs the person in at once. One `Route::page`, one `Route::form` and a Pug view: no controller. Since
-2.20.0 (`same`, `accepted`, `signsIn`, `visitorsOnly`).
+This page shows how to build a **sign-up page of your own**. The page is for visitors only. It asks for a username and
+a password typed twice, asks the visitor to accept the terms, creates the account with the `register_user` capability
+that the authentication module ships, and signs the person in at once. It takes one `Route::page`, one `Route::form` and
+a Pug view, and no controller. It works since 2.20.0 (`same`, `accepted`, `signsIn`, `visitorsOnly`).
 
 `/register` of [`Route::auth`](https://github.com/caligrafy/caligrafy-quill/wiki/9.1-Authentication#routeauth) already
-asks for a username and a password and sends the person to `/login`; this page is for when you want more.
+asks for a username and a password and sends the person to `/login`. This page is for when you want more.
 
 <br/>
 
@@ -26,10 +26,10 @@ Claude writes the two routes and the view below.
 
 ## By hand
 
-Before you start: the authentication module (`Auth::authentication('User', 'users');` and `Route::auth(...)` in
+Before you start, set up the authentication module (`Auth::authentication('User', 'users');` and `Route::auth(...)` in
 `web.php`).
 
-1. **The routes**, in `application/config/routing/web.php`, after `Route::auth(...)`:
+1. **The routes.** Add them in `application/config/routing/web.php`, after `Route::auth(...)`:
     ```php
     Route::page('/join', 'Bookshelf/join', ['visitorsOnly' => '/books']);
     Route::form('/join', 'register_user', [
@@ -44,7 +44,7 @@ Before you start: the authentication module (`Auth::authentication('User', 'user
     ```
    `register_user` answers the new account, and `'signsIn' => 'id'` signs in the person whose id is in that field (a new
    session id and a new CSRF token, as for `Route::auth`).
-2. **The view**, `application/views/Bookshelf/join.pug`:
+2. **The view.** Write `application/views/Bookshelf/join.pug`:
     ```pug
     extends ../default/master/site
 
@@ -78,11 +78,11 @@ Before you start: the authentication module (`Auth::authentication('User', 'user
               p.cq-field-error= errors('terms')
           button.btn.btn-primary(type='submit') Join
     ```
-3. **Try it.** Sign out and open `http://localhost:8080/join`. Send two different passwords and leave the box empty: the
-   page comes back with "Some of the inputs are invalid", "The two passwords are not the same" under the second password
-   and "Accept the terms of use to create an account" under the box, and the username is still there. Send the form
-   right: you land on `/books`, signed in, with "Welcome to the Bookshelf" (when `books.pug` shows `flash('success')`).
-   Open `/join` again: you are sent to `/books`.
+3. **Try it.** Sign out and open `http://localhost:8080/join`. Send two different passwords and leave the box empty.
+   The page comes back with "Some of the inputs are invalid", "The two passwords are not the same" under the second
+   password and "Accept the terms of use to create an account" under the box, and the username is still there. Then
+   fill the form in correctly. You land on `/books`, signed in, with "Welcome to the Bookshelf" (when `books.pug` shows
+   `flash('success')`). If you open `/join` again, you are sent to `/books`.
 
 <br/>
 
@@ -91,13 +91,13 @@ Before you start: the authentication module (`Auth::authentication('User', 'user
 | Option of `Route::form` | Here |
 |---|---|
 | `visitorsOnly` | people already signed in go to `/books`, and the capability does not run |
-| `same` | `confirmpasscode` must equal `passcode`; checked before the capability, its message in `errors('confirmpasscode')` |
+| `same` | `confirmpasscode` must equal `passcode`. It is checked before the capability, and its message is in `errors('confirmpasscode')` |
 | `accepted` | the box `terms` must be ticked |
-| `signsIn` | the field of the answer that holds the id of the person to sign in; `signsInWith` says how (`'password'` by default, for `AuthRoutes::signedInBy()`) |
+| `signsIn` | the field of the answer that holds the id of the person to sign in. `signsInWith` says how (`'password'` by default, for `AuthRoutes::signedInBy()`) |
 | `success`, `back`, `flash` | where a good form and a refused one go, and the message |
 
 The checks run in this order: `visitorsOnly`, then (JSON with the session) the CSRF header, then `same` and `accepted`,
-then the capability. All the options: [Declarative routes: `Route::form`](https://github.com/caligrafy/caligrafy-quill/wiki/Declarative-Routes#form).
+then the capability. [Declarative routes: `Route::form`](https://github.com/caligrafy/caligrafy-quill/wiki/Declarative-Routes#form) lists all the options.
 
 `register_user` accepts usernames of letters and digits (up to 100) and passwords of 8 to 72 characters, gives
 `permissions` 0, and is refused over REST and MCP, so nobody can create accounts in bulk.
@@ -106,12 +106,12 @@ then the capability. All the options: [Declarative routes: `Route::form`](https:
 
 ## Common mistakes
 
-+ **A username with a dot or an `@`** is refused: `register_user` takes letters and digits (G75). For an email, see
++ **A username with a dot or an `@`** is refused, because `register_user` takes letters and digits (G75). For an email, see
   [How to sign in with an email](https://github.com/caligrafy/caligrafy-quill/wiki/How-To-Sign-In-with-an-Email).
-+ **The messages are gone on the next page** (G129): they last one request; `back` and `success` must be the pages that
-  show them.
-+ **Declaring `confirmpasscode` in `$rules`**: `same` reads it from what was sent; declare it only if the capability
-  needs it.
++ **The messages are gone on the next page** (G129). They last one request, so `back` and `success` must be the pages
+  that show them.
++ **Declaring `confirmpasscode` in `$rules`** is not needed. `same` reads it from what was sent, so declare it only if
+  the capability needs it.
 + **A field `register_user`'s `$rules` do not list** never reaches it (G133).
 
 <br/>
