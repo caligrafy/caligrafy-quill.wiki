@@ -165,7 +165,7 @@ Creates a new integrated checkout session
 + `$customerEmail`, default `null`
 + `$locale`, default `null`
 + `$paymentType` `array`, default `null`: the only payment methods the page offers (array('card')); null: every method on in the Stripe dashboard. Sent as allowed_payment_method_types (2.34.1)
-+ `$payment_intent_data` `array`, default `array()`: . Potential attributes: 'application_fee_amount' for charging vendors
++ `$payment_intent_data` `array`, default `array()`: merged at the top level of the Checkout Session, not under Stripe's 'payment_intent_data': it adds or replaces any session field ('line_items' to show several lines, such as a bill and a tip; 'payment_intent_data' =&gt; array('application_fee_amount' =&gt; ..., 'receipt_email' =&gt; ..., 'description' =&gt; ...) for the payment itself; 'customer' to use a saved customer)
 + `$vendor` `array`, default `array()`: . Potential array keys: 'stripe_account' for the vendor account
 
 **Returns** `$result`: to report on the result of the creation
@@ -443,7 +443,7 @@ renewed. Their bank may still ask the cardholder to confirm it (3-D Secure): the
 + `$paymentMethodId` `string`: the saved card ('pm_...', savedCard)
 + `$metadata` `array`, default `array()`: key-value pairs kept on the payment
 + `$description` `string`, default `''`: a description of the payment
-+ `$transfer` `array`, default `array()`: for a marketplace (Stripe Connect): 'application_fee_amount' and 'transfer_data' =&gt; array('destination' =&gt; 'acct_...')
++ `$transfer` `array`, default `array()`: merged into the PaymentIntent as is: for a marketplace (Stripe Connect) 'application_fee_amount' and 'transfer_data' =&gt; array('destination' =&gt; 'acct_...'); any other field of the PaymentIntent too, such as 'receipt_email' (Stripe emails its receipt there, in live mode)
 + `$idempotencyKey` `string`, default `null`: sent as Stripe's Idempotency-Key: the same key never charges twice
 
 **Returns** `array`: array('action_success' =&gt; true, 'data' =&gt; the PaymentIntent) or array('action_success' =&gt; false, 'error' =&gt; the message, 'code' =&gt; Stripe's code, 'requires_action' =&gt; bool, 'data' =&gt; the PaymentIntent when Stripe made one)
