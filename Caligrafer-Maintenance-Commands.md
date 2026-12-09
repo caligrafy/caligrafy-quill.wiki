@@ -54,14 +54,16 @@ Caligrafy doctor (read-only): Caligrafy Quill 2.25.0
  3 OK, 0 WARN, 0 FAIL, 0 SKIP
 ```
 
-+ **The groups** you can name with `--only`, separated by commas, are `project`, `database`, `openai`, `groq`, `agent`,
-  `stripe`, `coinbase`, `watson` and `mail`. An unknown name lists the valid ones.
++ **The groups** you can name with `--only`, separated by commas, are `project`, `database`, `packages`, `openai`, `groq`,
+  `agent`, `stripe`, `coinbase`, `watson` and `mail`. An unknown name lists the valid ones.
 + **`project`** checks PHP (8.3 or later) and its extensions, `vendor/`, the keys (`APP_KEY`, `API_KEY`), `APP_DEBUG`,
   the legacy API key and the pages that still send it, the Claude Code plugin, `public/uploads`, the web app manifest and
   the service worker, the design style, forms without a method and Pug pitfalls in views, the schedule file,
   notifications, Snap's card views, changed framework files, and whether the templates of `application/` are up to
-  date. **`database`** checks the connection, the framework tables, Snap's tables and the migrations. The others check each service configured in `.env`, and a service that is not configured is
-  `SKIP`.
+  date. **`database`** checks the connection, the framework tables, Snap's tables and the migrations. **`packages`** (2.35.0) runs `composer audit` on `composer.lock`. It gives a
+  `WARN` that names each library with a known security advisory and the `composer update` command that fixes it. It
+  asks Packagist, so it is a `SKIP` when composer is not installed or there is no answer. The others check each service
+  configured in `.env`, and a service that is not configured is `SKIP`.
 + **Each line** is `OK`, `WARN`, `FAIL` or `SKIP`, with `-> <fix>` under it when there is something to do.
 + **It is read-only.** It lists, reads or connects, and never creates, charges or sends anything (Watson only opens and
   closes a session when its assistants cannot be listed). It never creates `.env`.
