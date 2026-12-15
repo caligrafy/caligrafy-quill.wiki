@@ -75,13 +75,14 @@ The arguments of the attribute's constructor, in their order (`framework/core/Ca
 | `mcp` | `bool`, `true` | `false` keeps it out of the MCP tools (one only a browser can use, such as a push subscription). REST still reaches it | [MCP for AI agents](https://github.com/caligrafy/caligrafy-quill/wiki/MCP-for-AI-Agents#mcpfalse) |
 | `webOnly` | `bool`, `false` | `true` (2.21.0) means only `Route::action()` reaches it, and it may read the session and sign people in | [Web-only capabilities](https://github.com/caligrafy/caligrafy-quill/wiki/Web-Only-Capabilities) |
 | `async` | `bool`, `false` | `true` (2.23.0) marks a slow capability. Snap runs it in the background as a Track card: Task. Other channels call it as before | [Async capabilities](https://github.com/caligrafy/caligrafy-quill/wiki/Async-Capabilities) |
+| `human` | `bool`, `false` | `true` (2.36.0) answers a visitor only when a person sent the form from a page of the site, with `=human()` next to `=csrf()`. Signed-in people, tokens and the command line are not asked, and REST or MCP visitors are refused. Use it on public forms that send email or create accounts. It cannot be combined with `cache` | [Public forms and bots](https://github.com/caligrafy/caligrafy-quill/wiki/9.5-Security-and-Upgrading#bots) |
 
 The class itself declares the inputs (`$rules`, `$filters`, `$descriptions`) and `handle()`, as
 [Capability inputs](https://github.com/caligrafy/caligrafy-quill/wiki/Capability-Inputs) explains. Its constructor gets what it
 uses from the [container](https://github.com/caligrafy/caligrafy-quill/wiki/Dependency-Injection).
 
 `php caligrafer.php service <Folder>/<Name> [--scope <scope>] [--read-only]` writes `scope` and `readOnly`. There is no
-flag for `destructive`, `level`, `public`, `mcp`, `webOnly` or `async`, so write them in the attribute.
+flag for `destructive`, `level`, `public`, `mcp`, `webOnly`, `async` or `human`, so write them in the attribute.
 
 <br/>
 

@@ -77,11 +77,15 @@ This page is about the declaration. Users, levels, tokens, password reset and th
 | `messages` | human words | what sign-in and sign-up say, in `invalid`, `locked` (2.19.3, `{minutes}` is the wait), `mismatch`, `register_invalid`, `register_taken` and `registered` (2.19.4). The defaults are `AuthRoutes::MESSAGES` |
 | `views` | `['login' => 'Auth/login', 'register' => 'Auth/register']` | your own views |
 | `prefix` | `''` | `'/account'` gives `/account/login`... (the shipped views post to `/login`, so write your own) |
+| `human` | `false` | `true` (2.36.0) accepts a visitor's sign-up only when a person sent it from the sign-up page. The register view prints `=human()` next to `=csrf()`, which the 2.36.0 template does ([public forms and bots](https://github.com/caligrafy/caligrafy-quill/wiki/9.5-Security-and-Upgrading#bots)) |
 | `passkeys` | `false` | `true` adds the passkey endpoints ([passkeys](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.2-Face-Detection-and-Face-Recognition#passkeys)) |
 
 ```php
 // a users table with an email column: people sign in with it, and are signed in right after signing up
 Route::auth(['home' => '/books', 'identifier' => 'email', 'signInAfterRegister' => true]);
+
+// a public sign-up that bots cannot use to create accounts or send email (2.36.0, =human() in the register view)
+Route::auth(['home' => '/books', 'human' => true]);
 
 // only administrators may sign in, in your own words
 Route::auth(['home' => '/admin', 'level' => 1, 'messages' => ['invalid' => 'This account cannot sign in here.']]);
@@ -100,6 +104,9 @@ Route::auth(['home' => '/admin', 'level' => 1, 'messages' => ['invalid' => 'This
 + After signing in, a person goes to `home`, or to the page named by `/login?return=/books/3` (2.20.0). Only a path of
   this site is followed, and another site, or `//evil.example`, is ignored. `Route::page` and `Route::action` with
   `'comeBack' => true` build that address for you.
++ With `'human' => true` (2.36.0), a visitor's sign-up without the fields of `=human()`, or sent faster than a person
+  types, shows the sign-up page again with one message (`Human::message()`), JSON gets `422`, and the audit log records
+  the outcome `human`. No account is created.
 + `Route::auth` records how the session signed in, `password` or `passkey`, for `AuthRoutes::signedInBy()` (2.21.3).
 + **Password reset and face sign-in are not in `Route::auth`.** `'reset' => true` or `'face' => true` stops with an error.
   [Password reset](https://github.com/caligrafy/caligrafy-quill/wiki/9.1-Authentication#passwordreset) is `Route::page`
@@ -126,6 +133,8 @@ Route::auth(['home' => '/admin', 'level' => 1, 'messages' => ['invalid' => 'This
   identifier, so the view needs an `email` field. For people who sign in with an email and no separate username, keep
   the address in `username` instead ([Signing in with an email](https://github.com/caligrafy/caligrafy-quill/wiki/9.1-Authentication#emailsignin)).
 + **A `prefix` with the shipped views.** They post to `/login`, so write your own views.
++ **`'human' => true` with a register view of your own that does not print `=human()`.** Every sign-up is refused.
+  Add `=human()` next to `=csrf()` in its form.
 + **`comeBack` with a `return=` you build by hand to another site.** It is ignored, and the person goes to `home`.
 
 ## Related pages

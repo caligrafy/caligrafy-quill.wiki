@@ -13,7 +13,7 @@ This page shows each way, and what each one checks. Since 2.1.0 (`$this->capabil
 | a capability | `$this->capability('list_books', $input, $context)` | the same person | all three |
 | a controller | `$this->call('create_book')` | the signed-in person (`Context::fromRequest($request, 'web')`) | all three |
 | later, in the background | `Queue::push('send_loan_receipt', ['loan_id' => $id])` | the queue's system context | all three, when the worker runs it |
-| a test | `$this->call('create_book', $input, $this->user(7))` | the user you give, or `'guest'` | all three, rolled back after the test |
+| a test | `$this->call('create_book', $input, $this->user(7))` | the user you give, `'guest'`, or `'person'` (a visitor who sent the site's form, for a capability declared `human: true`) | all three, rolled back after the test |
 | PHP, without the checks | `Container::make(GetBook::class)->run(['id' => 3])` | the command line, unless you pass a context | validation only, with no access check and no audit |
 
 <br/>

@@ -48,10 +48,14 @@ the message ends with `and permission level 1`.
 `Capabilities::call()` runs these checks in turn:
 
 1. **Find it.** An unknown name, or a `webOnly` capability reached by anything but `Route::action`, is `not_found`.
-2. **`public: true`** means no check at all. Anyone may call it, visitors included.
-3. **Someone must act.** A guest (nobody signed in, no token) is `unauthenticated` (401).
-4. **`$context->allows($scope, $level)`** must be true, or the call is `forbidden` (403).
-5. Then the inputs are validated and `handle()` runs. A capability can still refuse more itself, with
+2. **A person, for `human: true`** (2.36.0). A guest's call, from any channel but the command line, must carry the
+   fields of `=human()` from a page of the site, or it is `invalid` (422) with one message and the audit log records the
+   outcome `human` ([public forms and bots](https://github.com/caligrafy/caligrafy-quill/wiki/9.5-Security-and-Upgrading#bots)).
+   Signed-in people and tokens skip this check.
+3. **`public: true`** means no further check. Anyone may call it, visitors included.
+4. **Someone must act.** A guest (nobody signed in, no token) is `unauthenticated` (401).
+5. **`$context->allows($scope, $level)`** must be true, or the call is `forbidden` (403).
+6. Then the inputs are validated and `handle()` runs. A capability can still refuse more itself, with
    `ServiceError::forbidden()` ([Refusing a call](https://github.com/caligrafy/caligrafy-quill/wiki/Refusing-a-Call-ServiceError)).
 
 <br/>
@@ -91,7 +95,8 @@ the level.
 `public: true` skips the checks, so a visitor's page, a REST call without a token and any MCP token reach it. Use it for
 what anyone may read (the catalog), or for what a visitor must do before having an account. A public capability may still
 look at `$context` and refuse. For example, the framework's `register_user` is public but refuses every channel but web pages and the
-command line (G81).
+command line (G81). A public capability that sends email or creates accounts also declares `human: true`, so that bots
+cannot use it to email strangers (2.36.0).
 
 <br/>
 
