@@ -36,7 +36,7 @@ Without Docker, drop `docker compose exec dev-box` and `-T`.
 
 ```text
  Usage:
- php caligrafer.php token create <name> --scopes <a:read,b:write | *> [--user <id>] [--expires <days>]
+ php caligrafer.php token create <name> --scopes <a:read,b:write | *> [--user <id or username>] [--expires <days>]
  php caligrafer.php token list
  php caligrafer.php token revoke <id>
 ```
@@ -61,7 +61,7 @@ php caligrafer.php token create "Sam's agent" --scopes "books:*" --user 7
 | --- | --- |
 | `--scopes` (required) | `resource:action` values, separated by commas or spaces, `books:*` for every action on books, or `*` for everything. A value of another shape is left out, and with none left the command answers ` A token needs scopes: --scopes books:read,books:write (or * for everything)` |
 | `--expires <days>` | the token stops working after that many days (at least 1), and the line says `, expires <date>` |
-| `--user <id>` | the token acts for that user, so a capability's `level` applies to them and `$context->user` is that user. A user that does not exist gives ` There is no user #<id>: no token was created.` |
+| `--user <id>` | the id, or since 2.37.1 the username (an email); the token acts for that user, so a capability's `level` applies to them and `$context->user` is that user. A user that does not exist gives ` There is no user #<id>: no token was created.` |
 
 Only the token's SHA-256 hash is stored, so the token itself is printed once. A program sends it as
 `Authorization: Bearer cq_...`.

@@ -10,6 +10,14 @@ Now only the framework's own errors show their text, and a `ServiceError` answer
 
 The new [Errors](https://github.com/caligrafy/caligrafy-quill/wiki/Errors) page lists each framework code, each refusal of a capability and the messages people meet most often, with what causes them and how to fix them. The Claude Code plugin and `llms-medium.txt`, a new file with the core pages of the wiki for coding agents, include it.
 
+### A token for a person, by name
+
+`php caligrafer.php token create` now takes the person's username, such as an email, after `--user`, as well as their id. A script can then make a token for someone without looking the id up first:
+
+```bash
+php caligrafer.php token create "reading list" --scopes books:read --user ana@example.com
+```
+
 ### How to update
 
 ```bash
