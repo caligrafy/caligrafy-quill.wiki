@@ -1,5 +1,5 @@
 The **maintenance commands** of [Caligrafer](https://github.com/caligrafy/caligrafy-quill/wiki/Caligrafer) check and
-keep a project current. `doctor` checks it, `design` picks its look, `update` and `upgrade` move it to a new release,
+keep a project current. `doctor` checks its setup, `check` reads its code for the framework's rules, `design` picks its look, `update` and `upgrade` move it to a new release,
 `plugin` connects its Claude Code plugin, and `snap` says what Snap Cards and the assistant need.
 
 <br/>
@@ -12,9 +12,10 @@ keep a project current. `doctor` checks it, `design` picks its look, `update` an
 | another look for every page | `/caligrafy-quill:design linear.app` |
 | card views for the assistant | `/caligrafy-quill:assistant` |
 | to know what is wrong | "run doctor and fix what fails" |
+| your code checked against the framework's rules | "run check and fix every error" |
 
-**Check** before you say OK that `php caligrafer.php doctor` has no `FAIL`, and that no `.caligrafy-new` file is left
-after an update.
+**Check** before you say OK that `php caligrafer.php doctor` has no `FAIL`, that `php caligrafer.php check` reports no
+error, and that no `.caligrafy-new` file is left after an update.
 
 <br/>
 
@@ -22,6 +23,7 @@ after an update.
 
 ```bash
 docker compose exec dev-box php caligrafer.php doctor
+docker compose exec dev-box php caligrafer.php check
 docker compose exec dev-box php caligrafer.php update --check
 docker compose exec dev-box php caligrafer.php design list
 ```
@@ -79,6 +81,37 @@ Caligrafy doctor (read-only): Caligrafy Quill 2.25.0
 + **With Docker**, run it in the container (`docker compose exec dev-box ...`) so that the host `mysql` resolves.
 
 The class behind it is [`Caligrafy\Doctor`](https://github.com/caligrafy/caligrafy-quill/wiki/API-Tooling#doctor).
+
+<br/>
+
+## <a name="check"></a>`check`
+
+```
+check [<path> ...] [--only <rules>] [--json] [--rules]: the framework's rules in the project's own code (2.37.0), read without running it
+```
+```bash
+php caligrafer.php check                                  # application/ and the client apps of public/
+php caligrafer.php check application/services/Books       # only these files or folders
+php caligrafer.php check --only sql-from-request,human-missing
+php caligrafer.php check --json                           # for a script, CI or a coding agent
+php caligrafer.php check --rules                          # the rules, their level, gotcha and wiki page
+```
+```
+Caligrafy check (reads the code, runs nothing): Caligrafy Quill 2.37.0
+
+ ERROR application/services/Books/SearchBooks.php:9  $input is written into the SQL of Database::execute() [sql-from-request, G2]
+       -> bind it: a ? in the SQL and the value in the bindings (Database::execute($sql, [$value])), or the query builder (Book::where('title', $input['title'])), which binds every value
+```
+
+`doctor` checks how the project is set up. `check` reads the code you wrote and reports what breaks the framework's rules, with the file, the line, the fix and the gotcha that explains it. Coding agents run it after they write code, and so can you before a commit or in CI.
+
++ **Errors** are request data written into SQL (G2), a model used in a view or in `web.php` (G52), a capability that renders, redirects or reads the session without `webOnly: true` (G52), a public form that sends email or a sign-up page without `human: true` (G194), a layout without the import map (G190), `+` between strings in Pug (G98), a key or a token in client code (G50), and PHP that does not compile.
++ **Warnings** are a query for each row of a loop (G165), `paginate()` in a capability without the page (G195), a model used in a controller and a controller of the project's own (G143). Existing controllers keep working, so these never fail the command.
++ **What it reads.** The PHP and Pug files of `application/` and the client apps of `public/`. Files the release wrote and the project never changed are left out, and so are `node_modules`, `dist`, `vendor` and the native folders of phone apps.
++ **It is read-only.** It never runs the code, never connects to the database and never creates `.env`.
++ **Exit code** `1` when there is an error, `0` otherwise, `2` for an unknown rule. `--json` prints `version`, the `findings` (rule, level, gotcha, doc, file, line, message, fix) and a `summary`.
+
+The class behind it is `Caligrafy\Checker`.
 
 <br/>
 

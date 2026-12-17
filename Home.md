@@ -81,7 +81,7 @@ Everything Claude does is plain Caligrafy that you can write yourself, in the sa
 | Step | What you do | With |
 | --- | --- | --- |
 | **1. Describe it** | a running project, your tables, and each feature written once with its rules | `.bin/caligrafer quickstart`, `create_db.sql` and a model, a capability (`php caligrafer.php service`) |
-| **2. Approve it** | every experience and every permission, checked | `Route::page`, `Route::form`, `Route::auth`, `Route::capabilities`, `Route::mcp`, `scope` and `level`, tests, the reviewer, `php caligrafer.php doctor` |
+| **2. Approve it** | every experience and every permission, checked | `Route::page`, `Route::form`, `Route::auth`, `Route::capabilities`, `Route::mcp`, `scope` and `level`, tests, the reviewer, `php caligrafer.php check` and `doctor` |
 | **3. Ship it** | your application at a public address | the production `Dockerfile`, `php caligrafer.php cloud deploy` |
 
 The [course](https://github.com/caligrafy/caligrafy-quill-course) teaches both ways. You can follow it with Claude, or
@@ -194,7 +194,8 @@ feature step by step, with the table, the model, the page, a form and sign-in.
   OpenRouter, Ollama...), chatbots, face detection and machine learning in the browser, search and social metadata.
 + **Made for AI-assisted development.** A [Claude Code plugin](https://github.com/caligrafy/caligrafy-quill/wiki/10.-Claude-Code-Plugin)
   knows the framework. It builds features the Caligrafy way, or a whole application from your idea, and puts it
-  online. `AGENTS.md` guides other coding agents.
+  online. `AGENTS.md` guides other coding agents, and Codex, Cursor, Copilot and Gemini find their own files
+  (`.agents/skills`, `.cursor/rules`, `.github/copilot-instructions.md`, `GEMINI.md`).
 + **Online in a few commands.** Every project has a production `Dockerfile`, and the database is prepared at every
   start. With [Caligrafy Cloud](https://github.com/caligrafy/caligrafy-quill/wiki/Putting-it-Online#cloud),
   `php caligrafer.php cloud deploy` puts the app at `https://<name>.caligrafy.com`, and every new app is free for its
@@ -202,7 +203,7 @@ feature step by step, with the table, the model, the page, a form and sign-in.
 + **Sell what you built.** You can offer an app that is online on the [marketplace of caligrafy.com](https://github.com/caligrafy/caligrafy-quill/wiki/Putting-it-Online#marketplace).
   Caligrafy sells a prompt that recreates it, and you earn 25% of every sale. `/caligrafy-quill:marketplace` reads
   your code, screenshots its key features and submits the listing (`php caligrafer.php cloud submit`).
-+ **Tools.** `php caligrafer.php doctor` checks your setup and services, and `call` tries a capability in one line.
++ **Tools.** `php caligrafer.php doctor` checks your setup and services, `check` reads your code for the framework's rules, and `call` tries a capability in one line.
   `migrate` changes the database, `test` runs your tests and `queue work` runs background jobs. `update` moves a
   project to the latest release in one command (keeping what you changed), `upgrade` updates its `application/`
   templates and tells you what to check, and `version` tells you which release you run.
@@ -224,7 +225,7 @@ feature step by step, with the table, the model, the page, a form and sign-in.
 | Change your tables, test your app | [Migrations](https://github.com/caligrafy/caligrafy-quill/wiki/Migrations), [Testing your app](https://github.com/caligrafy/caligrafy-quill/wiki/Testing-Your-App) |
 | Work in the background, keep slow results | [Background jobs](https://github.com/caligrafy/caligrafy-quill/wiki/Background-Jobs), [The cache](https://github.com/caligrafy/caligrafy-quill/wiki/Caching), [Dependency injection](https://github.com/caligrafy/caligrafy-quill/wiki/Dependency-Injection) |
 | Let people sign in | [Sign-in, users and tokens](https://github.com/caligrafy/caligrafy-quill/wiki/9.1-Authentication) (`Route::auth`), [with an email](https://github.com/caligrafy/caligrafy-quill/wiki/9.1-Authentication#emailsignin) |
-| See what changed | [Release notes 2.36.2](https://github.com/caligrafy/caligrafy-quill/wiki/Release-notes:-2.36.2), [2.36.1](https://github.com/caligrafy/caligrafy-quill/wiki/Release-notes:-2.36.1), [2.36.0](https://github.com/caligrafy/caligrafy-quill/wiki/Release-notes:-2.36.0), [2.35.0](https://github.com/caligrafy/caligrafy-quill/wiki/Release-notes:-2.35.0), [2.34.0](https://github.com/caligrafy/caligrafy-quill/wiki/Release-notes:-2.34.0) and the [changelog](https://github.com/caligrafy/caligrafy-quill/blob/master/CHANGELOG.md) |
+| See what changed | [Release notes 2.37.0](https://github.com/caligrafy/caligrafy-quill/wiki/Release-notes:-2.37.0), [2.36.2](https://github.com/caligrafy/caligrafy-quill/wiki/Release-notes:-2.36.2), [2.36.1](https://github.com/caligrafy/caligrafy-quill/wiki/Release-notes:-2.36.1), [2.36.0](https://github.com/caligrafy/caligrafy-quill/wiki/Release-notes:-2.36.0), [2.35.0](https://github.com/caligrafy/caligrafy-quill/wiki/Release-notes:-2.35.0) and the [changelog](https://github.com/caligrafy/caligrafy-quill/blob/master/CHANGELOG.md) |
 | Take payments, add AI, face login... | the **Built-in features** of the sidebar |
 | Put it online | [Putting it online](https://github.com/caligrafy/caligrafy-quill/wiki/Putting-it-Online), on Caligrafy Cloud or your own server |
 | Sell your app | [Selling your app on the marketplace](https://github.com/caligrafy/caligrafy-quill/wiki/Putting-it-Online#marketplace), a prompt that recreates it, 25% of every sale |

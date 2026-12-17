@@ -19,6 +19,7 @@ For each entity, the `new-resource` skill writes the table script (`application/
 + No capability that changes data is `public: true`, unless you asked for it.
 + `web.php` has no controller, and the forms are `Route::form` lines.
 + The page opens, and an empty form shows a message under each required field.
++ `php caligrafer.php check` reports no error.
 
 <br/>
 
@@ -738,6 +739,7 @@ A second book with the same ISBN is now refused on every channel with `"isbn": "
 + `curl http://localhost:8080/api/books` answers `200`, a `POST` without a token answers `401`, and with the `books agent` token it answers `201`.
 + `php caligrafer.php test` ends with `OK`.
 + `php caligrafer.php migrate status` shows `add_books_isbn` as run.
++ `php caligrafer.php check` reports no error.
 
 <br/>
 
@@ -751,6 +753,8 @@ A second book with the same ISBN is now refused on every channel with `"isbn": "
 + **A `POST` with `curl` without `Accept: application/json`.** It is treated as a form without a CSRF token and refused with `[ERROR 3000]` (403).
 + **Editing a `create_db.sql` that already ran online** to change a table. The change belongs in a migration (step 9).
 + **Model code outside a capability.** Pages, forms, custom requests (`Route::action`) and scripts call capabilities, and only capabilities read and write models.
+
+`php caligrafer.php check` finds a model used outside a capability and `paginate()` without a page for you.
 
 <br/>
 

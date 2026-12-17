@@ -15,7 +15,7 @@ Before you start, create the Bookshelf tables, the `Book` model, `list_books`, `
 "Move application/controllers/BookController.php to declared routes."
 ```
 
-Claude writes one capability per action, swaps the routes, removes the controller, and runs `php caligrafer.php test`.
+Claude writes one capability per action, swaps the routes, removes the controller, and runs `php caligrafer.php test` and `php caligrafer.php check`.
 Ask the `caligrafy-reviewer` agent to review it, because it flags controllers where a declared route fits.
 
 <br/>
@@ -159,6 +159,7 @@ integer and the `back` option sends the person there with the message in `flash(
 - [ ] `php caligrafer.php call open_author_books author_id=3` answers `not_found`, because only the route reaches it.
 - [ ] `grep -n BookController application/config/routing/web.php` prints nothing.
 - [ ] `php caligrafer.php test` passes. A test of the action uses `$this->action(...)`, not `$this->call(...)`.
+- [ ] `php caligrafer.php check` reports no error.
 
 <br/>
 

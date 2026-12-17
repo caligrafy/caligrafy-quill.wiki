@@ -13,12 +13,13 @@ command does. `update` exists since 2.9.0, and `upgrade` looks for a newer relea
 ```
 
 The `update` skill runs `update --check`, shows what changes, runs `update`, merges every `.caligrafy-new` file into
-yours, runs `platform install`, `doctor` and the tests, reads the release notes of every version passed, and refreshes
+yours, runs `platform install`, `doctor`, `check` and the tests, reads the release notes of every version passed, and refreshes
 Claude Code's copy of the plugin.
 
 **Check** these before you say OK:
 + `php caligrafer.php version` is the new version;
 + `find . -name '*.caligrafy-new' -not -path './vendor/*' -not -path './backups/*'` prints nothing;
++ `php caligrafer.php check` reports no error;
 + `php caligrafer.php doctor` has no `FAIL`, and sign-in and the forms work from a private window.
 
 <br/>
@@ -78,6 +79,7 @@ docker compose exec dev-box php caligrafer.php version
 docker compose exec dev-box php caligrafer.php platform install   # the framework tables of the new release
 docker compose exec dev-box php caligrafer.php upgrade --local    # nothing outdated left in application/
 docker compose exec dev-box php caligrafer.php doctor
+docker compose exec dev-box php caligrafer.php check            # your code against the framework's rules (2.37.0)
 docker compose exec dev-box php caligrafer.php test
 ```
 
@@ -110,8 +112,10 @@ compares your files with your own release, so it can tell what you changed:
 
    Your documents (`README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `ARCHITECTURE.md`,
    `LICENSE`) are replaced only when untouched, left alone without a `.caligrafy-new` when you changed them, and never
-   added. This step never touches `application/`, `tests/`, `qa/`, `public/uploads/`, `composer.lock`, the CI files, and the
-   project's plugin source files.
+   added. This step never touches `application/`, `tests/`, `qa/`, `docs/`, `public/uploads/`, `composer.lock`, the CI files, and the
+   project's plugin source files. It adds the files of the other coding agents, `.agents/skills`, `.cursor/rules/caligrafy.mdc`
+   and `GEMINI.md`. `.github/copilot-instructions.md` comes with the updates made from 2.37.0 on, and from an older release
+   you take it with `curl -fsSL https://raw.githubusercontent.com/caligrafy/caligrafy-quill/v2.37.0/.github/copilot-instructions.md -o .github/copilot-instructions.md`.
 3. **Merged files** are merged instead of compared. `composer.json` gets the new packages and versions you did not
    change, then `composer update` runs for them (`--no-composer` prints the command instead). `.gitignore` gets the new
    lines, and `.env` the new settings with their defaults. Existing values are never changed.
