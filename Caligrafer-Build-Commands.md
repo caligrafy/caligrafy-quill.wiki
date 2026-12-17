@@ -56,7 +56,8 @@ php caligrafer.php service Bookshelf/ListBooks --scope books:read --read-only
   class that extends `Caligrafy\Service`, a `#[Capability(...)]` attribute with `name`, a placeholder `description`,
   `scope` and `readOnly`, empty `$rules`, `$filters` and `$descriptions`, and a `handle(array $input, Context $context)`
   that returns `array()`.
-+ **`--scope`** fills `scope:`. Without it the capability needs no scope, so anyone signed in, and any token, may call it.
++ **`--scope`** fills `scope:`. Without it anyone signed in may call it. A token needs the scope named after the capability, or `*`
+  (2.26.0), unless `--read-only` is given, which opens it to any token.
 + **`--read-only`** sets `readOnly: true`. A page may read it, and agents see it as safe.
 + It refuses an existing file (` <file> already exists`) and a project without `application/`
   (` application/ not found: run php caligrafer.php initialize first`), both with exit code `1`.
@@ -197,12 +198,33 @@ ml <app_name>: creates an ml powered application
   (G62). Run `npm install`, then `npm run dev`, in `public/<name>` on your computer, with Node.js 20.19+ or 22.12+.
 + **A Vite app online** is served from its committed `dist/`. Run `npm run build` and commit it, because the production
   image has no `npm`.
++ **`facedetect` needs the network** (2.26.0). It first downloads the face-api models and the pictures of its example,
+  each checked by SHA-256. Offline it creates nothing, removes the folder and says to run
+  `php caligrafer.php facedetect <name>` again once online. `php caligrafer.php add facedetect` downloads the models alone.
 
 Learn more in [Vue as a library](https://github.com/caligrafy/caligrafy-quill/wiki/9.7.0-Setting-up-Vue.js-as-a-library),
 [the single page application](https://github.com/caligrafy/caligrafy-quill/wiki/9.8.1---Setting-up-the-Vue-application),
 [face detection](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.2-Face-Detection-and-Face-Recognition),
 [machine learning](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.3-Machine-Learning) and
 [chatbots](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.1-Creating-Bots-with-Watson).
+
+<br/>
+
+## <a name="mobile"></a>`mobile`
+
+```text
+mobile <name> [--id com.example.books] [--display "Books"] [--url https://...]
+```
+
+```bash
+php caligrafer.php mobile books --id com.bookshelf.books --display "Books"
+```
+
+It creates `public/<name>`, an iOS and Android app of the project (2.27.0). The Vite Vue app is wrapped by Capacitor 8
+into an Xcode project (`ios/`) and an Android Studio project (`android/`). With Node.js 22 or later it installs the
+packages and adds both projects. Without Node.js it says what to run. The app signs its user in through
+[`Route::mobile`](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.7-Phone-and-Tablet-Apps), which that page
+explains with every option. Without a name, it prints its usage and exits with `1`.
 
 <br/>
 

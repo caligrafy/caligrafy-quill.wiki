@@ -69,7 +69,10 @@ A scope is written `<resource>:<action>`, with lowercase letters, digits, `_`, `
 + `<resource>:*` (`books:*` covers `books:read` and `books:write`);
 + `*` (everything).
 
-`scope: ''` is met by **any** token. Scopes apply to tokens only. A signed-in person has every scope, and is checked by
+`scope: ''` on a write capability needs, since 2.26.0, the scope named after the capability (`create_book`), or `*`.
+`Capabilities::scopeOf()` gives that scope. On a `readOnly` or `public` capability, `scope: ''` is met by **any** token, and
+`TOKEN_DEFAULT_SCOPES=false` (deprecated) brings back the old rule where any token calls a write capability without a
+scope. `php caligrafer.php doctor` lists those capabilities under Token scopes. Scopes apply to tokens only. A signed-in person has every scope, and is checked by
 the level.
 
 <br/>
@@ -113,7 +116,8 @@ Reference: [`Context::allows()`](https://github.com/caligrafy/caligrafy-quill/wi
 
 ## Common mistakes
 
-+ **`service` without `--scope`** (G76) gives `scope: ''`, which lets any token call it.
++ **`service` without `--scope`** (G76) gives `scope: ''`. A token then needs the scope named after the capability, or `*` (2.26.0), and a
+  `readOnly` one is open to any token. Give each capability its `resource:action` scope.
 + **Trusting the level with an application token** (G53) fails, because a token without `--user` passes any level. Create agent tokens
   with `--user <id>` when the level matters.
 + **The legacy API key and tokens without an owner never manage users** (G85). The user capabilities need a real

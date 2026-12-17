@@ -49,7 +49,7 @@ with a token that lacks the scope, and with a good one.
 ## <a name="all"></a>Every capability by name with `Route::capabilities`
 
 ```php
-Route::capabilities('/capabilities');   // GET lists, POST /capabilities/{name} calls
+Route::capabilities('/capabilities');   // GET lists, POST /capabilities/{name} calls, GET /capabilities/{name} reads
 ```
 
 + `GET /capabilities` answers what the caller may call, with the input schemas, and the session's CSRF token, as
@@ -57,6 +57,9 @@ Route::capabilities('/capabilities');   // GET lists, POST /capabilities/{name} 
   Web-only capabilities are left out.
 + `POST /capabilities/get_book` with `{"id": 3}` calls `get_book`. The
   [JS client](https://github.com/caligrafy/caligrafy-quill/wiki/The-JS-Client) uses these two routes.
++ `GET /capabilities/list_books?page=2` calls a read-only capability with its inputs in the query string (2.26.0). A
+  public one declared with `cache` can then be kept by shared caches. A `GET` of a capability that changes data answers
+  `405` with "Changing data needs a POST".
 
 <br/>
 

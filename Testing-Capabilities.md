@@ -88,6 +88,7 @@ OK (2 tests, 7 assertions)
 | --- | --- | --- |
 | `null`, or nothing | the command line (`Context::cli()`) | everything, with full access |
 | `'guest'` | a visitor over REST (`Context::guest('rest')`) | only `public: true` capabilities |
+| `'person'` (2.36.0) | a visitor on the web who sent the site's form with valid `=human()` fields, a token made 60 seconds ago (`Context::guest('web')`) | only `public: true` capabilities, those declared `human: true` included |
 | `$this->user(7)` | the user 7 over REST, level 0 | what a signed-in user of that level may call |
 | `$this->user(7, 1)` | the user 7, level 1 | also the capabilities with `level: 1` |
 | an array or an object | that user (`id`, `permissions` and any attribute the capability reads) | as above |
@@ -124,6 +125,7 @@ This needs the framework tables in the test database (`platform install --env .e
 | Kind | Thrown when | Check also |
 | --- | --- | --- |
 | `invalid` | an input breaks a rule of `$rules`, or `ServiceError::invalid([...])` | `$error->fields`, one message per field |
+| `invalid` | a capability declared `human: true` refuses a visitor whose form fields fail the check (as `'guest'` always does) | `$error->fields` is empty and `$error->getMessage()` is `Human::message()` |
 | `unauthenticated` | nobody is signed in and the capability is not public | |
 | `forbidden` | the level or the scope is missing, or `ServiceError::forbidden()` | |
 | `not_found` | `ServiceError::notFound()`, or a capability this caller cannot reach (a web-only one) | `$error->getMessage()` |

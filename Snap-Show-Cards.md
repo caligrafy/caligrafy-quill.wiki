@@ -70,7 +70,7 @@ A result that is a list (or a page with `data`, `total` and `pages`) is a List, 
 
 | The result | The card |
 |---|---|
-| one record (an array) | variant `record`. Its heading is the record's own title or name, else the title or name of the record it is about (a loan is about its book), else its username, else `#id` (`Cards::name()`). It shows its fields, its actions, and its card view or designed blocks |
+| one record (an array) | variant `record`. Its heading is the record's own `title`, `name`, `label`, `subject`, `headline` or `code`, in that order. Else it is the title or name of a record it holds (a loan's book), where the people around it (`owner`, `user`, `author`, `customer` and the like) come last. Else it is its `username`, else `#id` (`Cards::name()`). It shows its fields, its actions, and its card view or designed blocks |
 | a value | variant `fact`, which shows the value. `true` and `false` read *Yes* and *No*, and nothing reads *Done* |
 
 **The actions of a record** are the capabilities of the same thing that the person may call. They are `update_<thing>`

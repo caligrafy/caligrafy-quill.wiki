@@ -83,6 +83,7 @@ Before you start, you need the Bookshelf tables, the `Book` model and the capabi
 | `query` | none | what the view gets of the query string. `['show']` gives `$show`, `''` when absent (2.20.0), and `['app' => 'index']` gives `$app`, `'index'` when absent (2.21.0). A route variable of the same name wins |
 | `with` | none | fixed values for the view, as in `['with' => ['title' => 'Books']]` |
 | `notFound` | none | a view shown with a `404` when a `data` capability refuses (not found, or inputs it refuses). It gets the route variables, the `with` values, `$message`, `$authorized` and `$user` |
+| `cache` | none | seconds (2.26.0, at most 86400) that shared caches (the production image's own cache, a CDN) may keep the page for a visitor without a session cookie. It is ignored with `signedIn`, `level` or `visitorsOnly`, and a page that starts a session (a form's CSRF token) or holds a form's `=human()` token is never shared |
 
 `signedIn`, `level` and `visitorsOnly` need `Auth::authentication('User', 'users');` in `web.php`. Without it, opening
 the page stops with an error that says so.

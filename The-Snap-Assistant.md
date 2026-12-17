@@ -31,8 +31,9 @@ the assistant to understand free text.
     ANTHROPIC_API_KEY=
     ```
    You get a key from console.anthropic.com, under API keys. The model is `claude-opus-5-5` at `low` effort, and
-   `SNAP_MODEL` and `SNAP_EFFORT` in `.env` change them. The `anthropic-ai/sdk` package must be installed. It is in
-   Caligrafy's `composer.json` since 2.23.0, so after an `update` run `composer install` or rebuild the Docker image.
+   `SNAP_MODEL` and `SNAP_EFFORT` in `.env` change them. The `anthropic-ai/sdk` package must be installed. Since 2.26.0
+   it is only suggested in Caligrafy's `composer.json`, so add it with `php caligrafer.php add snap` (it also adds
+   `guzzlehttp/guzzle`), then rebuild the Docker image.
 3. **Say what the app is** in `application/config/snap.php`.
     ```php
     'about' => 'a library app: the books of a catalog, their authors, and the books lent to people',
@@ -94,7 +95,7 @@ The designed cards have their own fake, `Caligrafy\Snap\Designer::$transport`. Y
 ## Common mistakes
 
 + **The assistant only answers the names of cards** (G156). `ANTHROPIC_API_KEY` is missing, or the `anthropic-ai/sdk`
-  package is not installed.
+  package is not installed (`php caligrafer.php add snap`).
 + **Forcing a tool in your own calls to Claude** (`toolChoice` of type `tool` or `any`) answers `400` on the current
   Claude models. Snap uses a structured output instead (G161).
 + **A test that fakes the planner on 2.24.0** also received the designer's requests. Since 2.24.1 the designer has its

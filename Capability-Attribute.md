@@ -67,7 +67,7 @@ The arguments of the attribute's constructor, in their order (`framework/core/Ca
 | --- | --- | --- | --- |
 | `name` | `string`, required | snake_case, a letter then letters, digits and `_`, 64 characters at most, unique in the application. How REST, MCP, the JS client, the command line and the routes name it. Any other name throws `InvalidArgumentException` | [Calling a capability from code](https://github.com/caligrafy/caligrafy-quill/wiki/How-To-Call-a-Capability-from-Code) |
 | `description` | `string`, `''` | one or two sentences that say what it does and what it returns. Agents read it as the tool description | [MCP for AI agents](https://github.com/caligrafy/caligrafy-quill/wiki/MCP-for-AI-Agents) |
-| `scope` | `string`, `''` | the token scope it needs, `resource:action` (`books:write`). `''` means any token | [Scopes and access](https://github.com/caligrafy/caligrafy-quill/wiki/Capability-Scopes-and-Access) |
+| `scope` | `string`, `''` | the token scope it needs, `resource:action` (`books:write`). `''` on a write capability means, since 2.26.0, the scope named after the capability (`create_book`) or `*`. On a `readOnly` or `public` one it means any token | [Scopes and access](https://github.com/caligrafy/caligrafy-quill/wiki/Capability-Scopes-and-Access) |
 | `level` | `int`, `0` | the minimum value of the users' `permissions` column. `0` means anyone signed in | [Scopes and access](https://github.com/caligrafy/caligrafy-quill/wiki/Capability-Scopes-and-Access#level) |
 | `readOnly` | `bool`, `false` | it changes nothing, so it is not audited when it succeeds, can be page data and a download, `readOnlyHint` for agents | [Read-only and destructive](https://github.com/caligrafy/caligrafy-quill/wiki/Read-Only-and-Destructive-Capabilities) |
 | `destructive` | `bool`, `false` | it deletes or overwrites data, so agents get `destructiveHint` and ask the user first | [Read-only and destructive](https://github.com/caligrafy/caligrafy-quill/wiki/Read-Only-and-Destructive-Capabilities#destructive) |
@@ -75,6 +75,7 @@ The arguments of the attribute's constructor, in their order (`framework/core/Ca
 | `mcp` | `bool`, `true` | `false` keeps it out of the MCP tools (one only a browser can use, such as a push subscription). REST still reaches it | [MCP for AI agents](https://github.com/caligrafy/caligrafy-quill/wiki/MCP-for-AI-Agents#mcpfalse) |
 | `webOnly` | `bool`, `false` | `true` (2.21.0) means only `Route::action()` reaches it, and it may read the session and sign people in | [Web-only capabilities](https://github.com/caligrafy/caligrafy-quill/wiki/Web-Only-Capabilities) |
 | `async` | `bool`, `false` | `true` (2.23.0) marks a slow capability. Snap runs it in the background as a Track card: Task. Other channels call it as before | [Async capabilities](https://github.com/caligrafy/caligrafy-quill/wiki/Async-Capabilities) |
+| `cache` | `int`, `0` | seconds (2.26.0, at most 86400, `HttpCache::MAX`) that shared caches (the production image's own cache, a CDN) may keep the answer to a REST `GET` by a visitor without a session cookie or a token. It needs `readOnly: true` and `public: true`, cannot be `webOnly`, and cannot be combined with `human`. Any other value throws `InvalidArgumentException` | [Performance and deployment](https://github.com/caligrafy/caligrafy-quill/wiki/Performance-and-Deployment) |
 | `human` | `bool`, `false` | `true` (2.36.0) answers a visitor only when a person sent the form from a page of the site, with `=human()` next to `=csrf()`. Signed-in people, tokens and the command line are not asked, and REST or MCP visitors are refused. Use it on public forms that send email or create accounts. It cannot be combined with `cache` | [Public forms and bots](https://github.com/caligrafy/caligrafy-quill/wiki/9.5-Security-and-Upgrading#bots) |
 
 The class itself declares the inputs (`$rules`, `$filters`, `$descriptions`) and `handle()`, as
@@ -82,7 +83,7 @@ The class itself declares the inputs (`$rules`, `$filters`, `$descriptions`) and
 uses from the [container](https://github.com/caligrafy/caligrafy-quill/wiki/Dependency-Injection).
 
 `php caligrafer.php service <Folder>/<Name> [--scope <scope>] [--read-only]` writes `scope` and `readOnly`. There is no
-flag for `destructive`, `level`, `public`, `mcp`, `webOnly`, `async` or `human`, so write them in the attribute.
+flag for `destructive`, `level`, `public`, `mcp`, `webOnly`, `async`, `cache` or `human`, so write them in the attribute.
 
 <br/>
 
@@ -109,8 +110,9 @@ The reference is in [`Capability`](https://github.com/caligrafy/caligrafy-quill/
 
 ## Common mistakes
 
-+ **`service` without `--scope`** (G76). It writes `scope: ''`, which any token may call. Give a scope, or write it in the
-  attribute right away.
++ **`service` without `--scope`** (G76). It writes `scope: ''`. Since 2.26.0 a token then needs the scope named after the
+  capability (`create_book`) or `*`, which few tokens are given, and a `readOnly` one is open to any token. Give a scope, or
+  write it in the attribute right away.
 + **`webOnly: true` on a feature agents or programs need** (G143). They get "There is no capability". Keep the work in a
   plain capability and let the web-only one call it with `$this->capability()`.
 

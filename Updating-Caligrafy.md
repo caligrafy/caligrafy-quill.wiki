@@ -164,6 +164,10 @@ It also reports some things without changing them. These are the client apps in 
 template, the settings of `.env.example` missing from `.env` and the obsolete ones, and Bootstrap 3 classes left in
 views and apps.
 
+A client app in `public/<app>` also keeps the `package-lock.json` it was created with, because neither `update` nor
+`upgrade` changes its packages. Run `npm update` and then `npm audit` in its folder, build it again and commit the
+lock. Since 2.35.2 the templates' own locks install fixed versions, but only new apps get them.
+
 <br/>
 
 ## Common mistakes

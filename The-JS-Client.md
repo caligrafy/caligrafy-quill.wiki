@@ -73,7 +73,7 @@ from the app.
 | `call(name, input = {})` | calls any capability by name with `POST <prefix>/<name>` |
 | `capabilities()` | lists what the caller may call, with the input schemas, from `GET <prefix>` |
 | `configure({ baseUrl, token, prefix, credentials })` | sets the application root (default this origin), a personal access token, the prefix and the `fetch` credentials (default `same-origin`) |
-| `CapabilityError` | is thrown by a refused call, with `status`, `code` (`invalid`, `forbidden`...), `message` and `fields` |
+| `CapabilityError` | is thrown by a refused call, with `status`, `code` (`invalid`, `forbidden`...), `message` and `fields`. Since 2.28.1 a successful answer that is not JSON (often a PHP warning printed before it while you develop) throws `code` `not_json`, with the start of that text in `message` |
 
 Each function carries a comment written from the capability. It gives the description, the flag (`read-only`,
 `destructive` or `writes`), who may call it (`public`, the scope, or `signed in`) and the inputs, typed from the schema
@@ -82,6 +82,13 @@ Each function carries a comment written from the capability. It gives the descri
 **In a page of the application** the client uses the session. It sends the cookie, and the CSRF token it reads once from
 `GET <prefix>` goes as `X-CSRF-Token` on every call that is not a `GET`. No key is ever in the bundle. **Elsewhere** (Node,
 another origin) `configure({ token })` sends `Authorization: Bearer <token>` instead.
+
+**A capability declared `human: true`** (2.36.0) checks a visitor's call for a person. Called from a page of the
+application, it must receive the form's own fields with its inputs. These are `_human` and `cq_website`, which
+`=human()` prints in the form, and `cf-turnstile-response` when Turnstile is set up. Send the whole form, as in
+`createContact(Object.fromEntries(new FormData(form)))`, and the capability gets its inputs without those fields. A
+signed-in person is not asked. A Vite SPA or a phone app has no page with `=human()`, so a visitor's call from it is
+refused with the message "We could not check that a person sent this form".
 
 The module leaves out [web-only capabilities](https://github.com/caligrafy/caligrafy-quill/wiki/Web-Only-Capabilities)
 and Snap's own capabilities (`snap_*`).
@@ -94,7 +101,7 @@ Reference: [`Client::generate()`](https://github.com/caligrafy/caligrafy-quill/w
 ## Common mistakes
 
 + **Forgetting `php caligrafer.php client` after a change** leaves the Vue app calling the old functions.
-+ **A page of your own layout importing the client without the import map** breaks after `client` writes a new `capabilities.js`. A browser that kept the old one stops the page's script with "does not provide an export named ...". Caligrafy's layouts print `!= importmap()` (2.33.0), so add it to the head of a layout of your own.
++ **A page of your own layout importing the client without the import map** breaks after `client` writes a new `capabilities.js`. A browser that kept the old one stops the page's script with "does not provide an export named ...". Caligrafy's layouts print `!= importmap()` (2.33.0), so add it to the head of a layout of your own. Client app pages made with `php caligrafer.php app` print it too since 2.36.2, because their `scripts/main.js` imports `capabilities.js`. An app made earlier adds `<?php echo importmap(); ?>` to its `index.php`, right after its `<title>`.
 + **A write over the session without `X-CSRF-Token`** (G54) gets a 403. The client sends the token, and hand-written calls must send it too.
 + **A token or a key in a page or a Vue bundle** is a leak. Browser code uses the session, and tokens are for programs.
 + **The legacy API key in a client page** (G27, G50) is exposed while `LEGACY_API_KEY` is on, because client pages get

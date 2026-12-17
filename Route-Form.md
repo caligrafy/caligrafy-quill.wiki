@@ -101,7 +101,7 @@ The `create_book` capability is the one of
 | `success` | back to the form | a path with `{placeholders}`, a full `https://` address, or `function ($result) { return '/books/' . $result['id']; }` |
 | `flash` | none | the message for `flash('success')`, with `{placeholders}` as in `success`, or `['key' => 'message']` |
 | `back` | the `Referer` of this site, else `/` | where invalid input goes, with the route's `{placeholders}`, as in `'back' => '/books/{id}'` |
-| `error` | the capability's message | your message for `flash('error')`, or `['key' => 'message']` |
+| `error` | the capability's message | your message for `flash('error')`, or `['key' => 'message']`. A form refused by the human check (2.36.0) shows `Human::message()` whatever `error` says |
 | `signIn` | `'/login'` | where a visitor goes when the capability needs someone |
 | `visitorsOnly` | none | a path where people already signed in are sent, and the capability does not run. A JSON request gets `403` |
 | `same` | none | fields that must match, as in `['password_again' => ['password', 'The two passwords are not the same']]`. Without a message, "The two values are not the same" |
@@ -117,6 +117,11 @@ declare `password_again` in `$rules` only if the capability needs it.
 
 **Values the form must not choose.** A form can send any field. `inputs` writes the ones only the server knows, over
 anything the form sent. Examples are the address a payment page comes back to, the visitor's address and today's price.
+
+**A public form that sends email or creates accounts** (sign-up, password reset, a waitlist) must come from a person
+(2.36.0). Declare its capability `human: true` and print `=human()` next to `=csrf()` in the form. A visitor whose form
+fails the check goes back with `Human::message()` in `flash('error')`, and signed-in people are never checked
+([public forms and bots](https://github.com/caligrafy/caligrafy-quill/wiki/9.5-Security-and-Upgrading#bots)).
 
 **A form that leaves the site** for a payment page looks like this.
 

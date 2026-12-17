@@ -10,7 +10,7 @@ routes of the Watson bot apps (`Route::bots`).
 Route::capability('GET', '/api/books', 'list_books');          // one route, one capability, JSON
 Route::capability('GET', '/api/books/{id}', 'get_book');       // {id} becomes the input "id"
 Route::capability('POST', '/api/books', 'create_book');
-Route::capabilities('/capabilities');                          // GET lists, POST /capabilities/{name} calls
+Route::capabilities('/capabilities');                          // GET lists, POST /capabilities/{name} calls, GET /capabilities/{name} reads
 Route::mcp('/mcp');                                            // AI agents: the capabilities their token allows
 Route::notifications();                                        // the confirm and unsubscribe pages of notification emails
 Route::bots();                                                 // the data routes of the Watson bot apps
@@ -36,10 +36,11 @@ Route::bots();                                                 // the data route
 | Line | Declares | Who calls |
 |---|---|---|
 | `Route::capability($method, $route, $name)` | `$method $route` (`GET`, `POST`, `PUT` or `DELETE`; anything else stops with an error) | programs with a personal access token, or a page of the app with the session |
-| `Route::capabilities($prefix = '/capabilities')` | `GET {prefix}` (what the caller may call, with the input schemas and the session's CSRF token) and `POST {prefix}/{name}` | the JS client of the Vue apps and the SPA |
+| `Route::capabilities($prefix = '/capabilities')` | `GET {prefix}` (what the caller may call, with the input schemas and the session's CSRF token) and `POST {prefix}/{name}`, and since 2.26.0 `GET {prefix}/{name}` for a read-only capability, its inputs in the query string (`405` for one that changes data) | the JS client of the Vue apps and the SPA |
 | `Route::mcp($route = '/mcp')` | `POST {route}` (one JSON-RPC message per request); `GET` and `DELETE` answer `405` | AI agents, with a personal access token only |
 | `Route::notifications()` | `GET /notify/confirm/{token}`, `GET` and `POST /notify/unsubscribe` | the links of notification emails (2.15.0) |
 | `Route::bots()` | `POST /__bots__/{appName}/communicate`, `POST /__bots__/{appName}/{appId}`, `DELETE /__bots__/{appName}` | the Watson bot apps of `public/` (2.21.0) |
+| `Route::mobile(['scheme' => 'com.example.books'])` | after `Route::auth()`, `GET` and `POST {prefix}/authorize`, `POST {prefix}/token`, `GET {prefix}/session` and `POST {prefix}/signout` (`prefix` is `/mobile` by default), and the CORS of the phone apps. Without `Auth::authentication`, only the CORS (2.27.2) | the [phone and tablet apps](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.7-Phone-and-Tablet-Apps) of `php caligrafer.php mobile` (2.27.0) |
 
 <br/>
 

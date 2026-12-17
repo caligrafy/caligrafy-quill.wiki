@@ -1,7 +1,7 @@
 This page shows how to add a **password reset by email**. A `/forgot` page emails a link that is valid for one hour and
 works once, and a `/reset/{token}` page sets the new password. `Route::auth` has no password reset, because the shipped
 `users` table has no email address. The reset therefore takes two capabilities, four routes and two views, and no
-controller. The database never holds the link, only its SHA-256 hash. This recipe works since 2.19.0.
+controller. The database never holds the link, only its SHA-256 hash. This recipe works since 2.19.0, and its check that a person sent the form since 2.36.0.
 
 <br/>
 
@@ -52,6 +52,7 @@ the address ([Signing in with an email](https://github.com/caligrafy/caligrafy-q
 use Caligrafy\Capability;
 use Caligrafy\Context;
 use Caligrafy\Database;
+use Caligrafy\Human;
 use Caligrafy\Mail;
 use Caligrafy\Service;
 use Caligrafy\ServiceError;
@@ -62,7 +63,8 @@ use Caligrafy\Throttle;
     name: 'request_password_reset',
     description: 'Emails a link to choose a new password, valid one hour. Used by the page /forgot.',
     public: true,
-    mcp: false
+    mcp: false,
+    human: true     // 2.36.0: only a person on the page /forgot, never a bot posting strangers' addresses
 )]
 class RequestPasswordReset extends Service
 {
@@ -76,7 +78,8 @@ class RequestPasswordReset extends Service
         }
         $throttle = new Throttle(5, 3600);
         $key = Throttle::key('password-reset', $input['ip'] ?? '', $input['email']);
-        if (!$throttle->locked($key)) {
+        // one email per address per hour, whatever asks (2.36.0)
+        if (!$throttle->locked($key) && Human::once('password-reset', $input['email'], 3600)) {
             $throttle->fail($key);
             $user = Database::table('users')->where('email', $input['email'])->first();
             if ($user) {
@@ -171,6 +174,7 @@ block content
       .cq-alert.cq-alert--error(role='alert')= flash('error')
     form(method='POST', action=$home . 'forgot')
       =csrf()
+      =human()
       .cq-field
         label(for='email') Your email address
         input#email.form-control(type='email', name='email', value=old('email'), required)
@@ -222,6 +226,8 @@ one".
 **Check**
 
 + `/forgot` says the same for an address that exists and one that does not.
++ A second request for the same address within the hour sends no second email, and the page still says the same.
++ A form sent without the fields of `=human()` is refused with `Human::message()`.
 + A `link` field added to the form changes nothing, because `inputs` writes it.
 + The link works once. Changing the password also ends the person's open sessions (their row changed).
 + `php caligrafer.php capabilities` lists both, and neither is an MCP tool (`mcp: false`).
@@ -232,6 +238,8 @@ one".
 
 | Piece | Why |
 |---|---|
+| `human: true`, `=human()` | the form must come from the page `/forgot`, sent by a person. A bot cannot make the app email strangers ([public forms and bots](https://github.com/caligrafy/caligrafy-quill/wiki/9.5-Security-and-Upgrading#bots)) |
+| `Human::once('password-reset', $email, 3600)` | one email per address per hour, whatever asks for it |
 | `new Throttle(5, 3600)`, `Throttle::key('password-reset', $ip, $email)` | 5 requests an hour per address and email, then nothing more is sent ([API](https://github.com/caligrafy/caligrafy-quill/wiki/API-Routing#throttle)) |
 | the same answer whether the address exists or not | nobody learns which addresses have an account |
 | `hash('sha256', $token)` | the database never holds the link |
@@ -246,7 +254,10 @@ one".
 
 ## Common mistakes
 
-+ **The email never arrives.** `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` must be in `.env`.
++ **The email never arrives.** `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` must be in `.env`. Once the
+  app has sent `MAIL_RATE_PER_HOUR` emails in the hour, `sendMail()` sends nothing more and returns `false`
+  (`Mail::limited()` says so). `Human::once` also sends one email per address per hour, so a second try within the hour
+  sends nothing.
 + **A `link` field in the form.** It changes nothing, because `inputs` writes it. Never build the link from what the form
   sent.
 + **The flash message is gone** (G129). It lasts one request, so `success` and `back` must be the pages that show it.

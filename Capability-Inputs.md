@@ -85,6 +85,7 @@ with `errors('published_year')`.
 4. **Filter**, then **validate** with the [validation rules](https://github.com/caligrafy/caligrafy-quill/wiki/6.-Validation)
    (GUMP). `$filters` apply only to declared inputs.
 5. Anything wrong throws `ServiceError::invalid([field => message])`. Otherwise `handle()` gets the clean inputs.
+   Since 2.28.0 the messages are in the visitor's [language](https://github.com/caligrafy/caligrafy-quill/wiki/9.9.8-Languages#form-messages).
 
 `$rules` with `unique` and `exists` read the database (`exists,authors.id`). `current_year` in `min_numeric` and
 `max_numeric` is the year of today.

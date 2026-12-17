@@ -59,6 +59,47 @@ database could not be prepared, and `0` when it is ready or `DB_ACTIVATE` is not
 
 <br/>
 
+## <a name="optimize"></a>`optimize`
+
+```text
+optimize: compiles every Pug view and builds the class map now (the production image runs it at start)
+```
+
+```bash
+php caligrafer.php optimize
+```
+
+```text
+ Optimized: 46 view(s) compiled, class map of 202 classes
+```
+
+The production image runs it at start as `www-data`, so the first page of a new container compiles nothing. It is safe
+to run again. A view that does not compile is printed as `view not compiled: <file>: <error>` and the exit code is
+`1`. With `VIEW_CACHE=false`, or a cache folder it cannot write, it says views are compiled on each request.
+
+<br/>
+
+## <a name="async"></a>`async`
+
+```text
+async <check | start [--listen http://0.0.0.0:8081] [--workers <n>] [--backend 127.0.0.1:8080] [--prefix /capabilities]>
+```
+
+```bash
+php caligrafer.php add async     # Workerman, once
+php caligrafer.php async check   # which capabilities it may run, and why not the others
+php caligrafer.php async start   # the server, on port 8081 by default
+```
+
+The async server is experimental (2.26.0). Its processes keep the application in memory and answer the capabilities
+channel (`GET /capabilities` and `/capabilities/{name}`) without starting the framework again. `check` prints
+`async <name>` for each capability it may run and `web <name>: <reasons>` for the others, which stay with the web
+server (superglobals, output, `exit`, global or static state, `webOnly`, a file input). `start` runs one process per CPU unless
+`--workers` says otherwise, and `--backend` passes every other request to Apache. In the production image, `ASYNC=on`
+starts it on port 80 with Apache behind it on `127.0.0.1:8080`.
+
+<br/>
+
 ## <a name="cloud"></a>`cloud`
 
 `php caligrafer.php cloud` (or `cloud help`) prints the list. Every command calls a capability of Caligrafy Cloud

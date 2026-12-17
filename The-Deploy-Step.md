@@ -66,7 +66,8 @@ docker compose exec dev-box php caligrafer.php deploy --env .env.staging
    image passes `CALIGRAFY_DEPLOY_WAIT`). When the database is never reached, the line is
    `FAIL  Database: not reachable after 60 s: check the DB_* settings` and the exit code is `1`.
 5. **The framework tables.** It runs `framework/settings/platform.sql`, where every table is `CREATE TABLE IF NOT EXISTS`
-   (tokens, the audit log, job runs, notifications, jobs, the cache, migrations, Snap). It also creates
+   (tokens, the audit log, job runs, notifications, jobs, the cache, migrations, Snap, and since 2.27.0 the phone apps'
+   `caligrafy_push_devices` and `caligrafy_mobile_codes`). It also creates
    `caligrafy_scripts`, which records the scripts that ran.
 6. **The `create_db.sql` scripts.** It looks at every `application/models/<folder>/create_db.sql`, in folder order:
 

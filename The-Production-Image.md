@@ -76,15 +76,23 @@ Composer runs with `--no-plugins` (2.22.1), so no Composer plugin tries to run `
 
 ## <a name="start"></a>What runs at start
 
-```sh
-php caligrafer.php deploy --wait ${CALIGRAFY_DEPLOY_WAIT:-60} || echo 'caligrafer deploy: the database is not prepared (see above)'; exec apache2-foreground
-```
+The image's last line is `CMD ["sh", "docker/production/start.sh"]`. That script prepares the server, then serves.
 
-1. [`php caligrafer.php deploy`](https://github.com/caligrafy/caligrafy-quill/wiki/The-Deploy-Step) runs first. It sets
-   the scheduled jobs line, compiles `.env` to `.env.php`, then prepares the database (it waits up to `CALIGRAFY_DEPLOY_WAIT` seconds, 60 by
-   default, for a database that starts at the same time).
-2. Apache then runs in the foreground, whatever the deploy step said, so a database that is not ready does not keep the
-   site down.
+1. It sizes Apache to the container. `PHP_PROCESSES` sets the number of PHP processes. Without it, the script gives 2
+   per CPU the container may use (at least 4), or 6 per CPU (at least 16) when an AI key is set (`OPEN_AI_KEY`,
+   `ANTHROPIC_API_KEY`, `GROQ_API_KEY` and the others), because a request that waits on an AI answer holds its process.
+2. It turns keep-alive off, since the proxy in front keeps the visitors' connections open. `KEEP_ALIVE=on` keeps it.
+   `PRELOAD=off` stops the framework preload, and `CACHE=off` turns the response cache off. Each setting is read from the
+   environment first, then from the project's `.env`, and the script prints the values it chose.
+3. [`php caligrafer.php deploy`](https://github.com/caligrafy/caligrafy-quill/wiki/The-Deploy-Step) runs next. It sets
+   the scheduled jobs line, compiles `.env` to `.env.php`, then prepares the database (it waits up to
+   `CALIGRAFY_DEPLOY_WAIT` seconds, 60 by default, for a database that starts at the same time).
+4. `php caligrafer.php optimize` then runs as `www-data`, the owner of the folders it writes. It compiles the views and
+   builds the class map, so the first page of a new container compiles nothing.
+5. Apache then runs in the foreground, whatever the deploy and optimize steps said, so a database that is not ready
+   does not keep the site down. With `ASYNC=on` (experimental, after `php caligrafer.php add async`), the async server
+   listens on port 80 instead, answers the capabilities itself with `ASYNC_WORKERS` processes (one per CPU by default),
+   and passes every other request to Apache on `127.0.0.1:8080`. Without Workerman installed, Apache serves everything.
 
 <br/>
 

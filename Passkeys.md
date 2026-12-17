@@ -25,7 +25,9 @@ plugin's face login recipe ([Face detection and face login](https://github.com/c
 
 ## By hand
 
-Before you start, turn on the authentication module (`Auth::authentication('User', 'users');` in `web.php`).
+Before you start, turn on the authentication module (`Auth::authentication('User', 'users');` in `web.php`), and run
+`php caligrafer.php add passkeys`. Since 2.26.0 the `lbuchs/webauthn` package that checks the passkeys is only
+suggested, and this command adds it to the project.
 
 1. **The table.** Add it with a [migration](https://github.com/caligrafy/caligrafy-quill/wiki/Migrations)
    (`php caligrafer.php migrate make add_passkeys`) that holds the statement of the face login recipe.

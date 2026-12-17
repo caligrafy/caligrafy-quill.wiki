@@ -21,6 +21,7 @@ Claude writes the two routes and the view below.
 + `/join` sends someone already signed in to `/books`.
 + Two different passwords and an empty box come back with a message under each, and the username stays.
 + A right form lands on `/books`, signed in.
++ A form posted without the fields of `=human()` is refused, and no account is created.
 
 <br/>
 
@@ -44,6 +45,20 @@ Before you start, set up the authentication module (`Auth::authentication('User'
     ```
    `register_user` answers the new account, and `'signsIn' => 'id'` signs in the person whose id is in that field (a new
    session id and a new CSRF token, as for `Route::auth`).
+
+   This page creates accounts for anyone who visits it, so keep bots off it (2.36.0). A bot that posts the form creates
+   accounts in bulk, and when sign-up sends a welcome email, it makes your app email strangers. Add `human: true` to the
+   attribute of `register_user` in your copy, `application/services/Users/CaligrafyRegisterUser.php`:
+    ```php
+    #[Capability(
+        name: 'register_user',
+        description: 'Creates an account that can sign in, with permissions 0. Used by the sign-up page.',
+        scope: 'users:write',
+        public: true,
+        human: true     // 2.36.0: only a person who sent the page /join
+    )]
+    ```
+   The view prints `=human()` next to `=csrf()`, as below ([public forms and bots](https://github.com/caligrafy/caligrafy-quill/wiki/9.5-Security-and-Upgrading#bots)).
 2. **The view.** Write `application/views/Bookshelf/join.pug`:
     ```pug
     extends ../default/master/site
@@ -55,6 +70,7 @@ Before you start, set up the authentication module (`Auth::authentication('User'
           .cq-alert.cq-alert--error(role='alert')= flash('error')
         form(method='POST', action=$home . 'join')
           =csrf()
+          =human()
           .cq-field
             label(for='username') Username
             input#username.form-control(type='text', name='username', value=old('username'), required)
@@ -95,6 +111,7 @@ Before you start, set up the authentication module (`Auth::authentication('User'
 | `accepted` | the box `terms` must be ticked |
 | `signsIn` | the field of the answer that holds the id of the person to sign in. `signsInWith` says how (`'password'` by default, for `AuthRoutes::signedInBy()`) |
 | `success`, `back`, `flash` | where a good form and a refused one go, and the message |
+| `human: true` on `register_user`, `=human()` in the form | only a person who opened `/join` can create an account. A refused visitor sees `Human::message()` in `flash('error')` |
 
 The checks run in this order: `visitorsOnly`, then (JSON with the session) the CSRF header, then `same` and `accepted`,
 then the capability. [Declarative routes: `Route::form`](https://github.com/caligrafy/caligrafy-quill/wiki/Declarative-Routes#form) lists all the options.
@@ -113,6 +130,8 @@ then the capability. [Declarative routes: `Route::form`](https://github.com/cali
 + **Declaring `confirmpasscode` in `$rules`** is not needed. `same` reads it from what was sent, so declare it only if
   the capability needs it.
 + **A field `register_user`'s `$rules` do not list** never reaches it (G133).
++ **`human: true` without `=human()` in the view**, or the reverse. With the attribute and no `=human()`, every visitor is
+  refused. With `=human()` and no attribute, bots still sign up.
 
 <br/>
 

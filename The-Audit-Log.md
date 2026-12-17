@@ -33,6 +33,11 @@ REST, the JS client, MCP, the command line, the queue and the scheduler. The aud
 | succeeds, and the capability is `readOnly` | no |
 | is refused with a `ServiceError` | yes, outcome its code (`invalid`, `unauthenticated`, `forbidden`, `not_found`, `conflict`) and its message |
 | throws any other exception | yes, outcome `error`, detail the exception's class |
+| is refused because a visitor's form failed the check of a capability declared `human: true` (2.36.0) | yes, outcome `human`, detail the reason: `trap`, `token`, `fast`, `expired`, `reused` or `challenge` |
+
+A `human` refusal through `Capabilities::call` (a page, a form, an action, REST) writes two rows: `human` with its reason, then `invalid` with `Human::message()`. Through the sign-up of `Route::auth(['human' => true])` it writes only the `human` row, because the sign-up refuses before it calls the capability.
+
+The reasons mean this. `trap` says the hidden field that people never see was filled. `token` says the signed token of `=human()` is missing or forged. `fast` says the form came back sooner than `HUMAN_MIN_SECONDS` (3), and `expired` later than `HUMAN_MAX_SECONDS` (7200). `reused` says the token already served three times. `challenge` says the Cloudflare Turnstile answer was missing or wrong, when Turnstile is set up.
 
 The table `caligrafy_audit` has these columns:
 
@@ -43,7 +48,7 @@ The table `caligrafy_audit` has these columns:
 | `actor_id` | the token id or the user id, or the job's name; empty for the command line, the legacy key and guests |
 | `channel` | `web`, `rest`, `mcp` or `cli` |
 | `capability` | its name |
-| `outcome` | `ok` or the refusal's code, or `error` |
+| `outcome` | `ok` or the refusal's code, `human` for a visitor the human check refused, or `error` |
 | `detail` | a short note (the refusal's message), 500 characters at most |
 
 A change confirmed in [Snap](https://github.com/caligrafy/caligrafy-quill/wiki/Snap-Cards-and-the-Assistant) is also

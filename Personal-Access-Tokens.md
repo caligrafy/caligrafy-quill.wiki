@@ -70,8 +70,9 @@ Claude runs `php caligrafer.php token create` with the scopes, shows the token o
 ## <a name="scopes"></a>Scopes
 
 A scope is `<resource>:<action>` in lowercase (`books:read`, `loans:write`). A capability declares the one it needs with
-`scope: 'books:write'`, and a token reaches it when it has that scope, `books:*`, or `*`. A capability with `scope: ''`
-is reached by any token. A token with an owner also needs the owner's level, while a token **without** an owner is
+`scope: 'books:write'`, and a token reaches it when it has that scope, `books:*`, or `*`. A write capability with
+`scope: ''` needs, since 2.26.0, the scope named after it (`create_book`) or `*`, so `token create` accepts a capability's
+name as a scope. A `readOnly` or `public` capability with `scope: ''` is reached by any token. A token with an owner also needs the owner's level, while a token **without** an owner is
 limited by its scopes only. [Scopes and access](https://github.com/caligrafy/caligrafy-quill/wiki/Capability-Scopes-and-Access)
 gives all the rules.
 

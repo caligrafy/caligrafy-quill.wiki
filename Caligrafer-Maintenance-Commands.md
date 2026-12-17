@@ -60,7 +60,13 @@ Caligrafy doctor (read-only): Caligrafy Quill 2.25.0
   the legacy API key and the pages that still send it, the Claude Code plugin, `public/uploads`, the web app manifest and
   the service worker, the design style, forms without a method and Pug pitfalls in views, the schedule file,
   notifications, Snap's card views, changed framework files, and whether the templates of `application/` are up to
-  date. **`database`** checks the connection, the framework tables, Snap's tables and the migrations. **`packages`** (2.35.0) runs `composer audit` on `composer.lock`. It gives a
+  date. Since 2.26.0 it also checks the production image's PHP processes (`PHP_PROCESSES`), a feature used without
+  its SDK (Optional SDK, fixed with `php caligrafer.php add <feature>`), FaceDetect apps without their models, and the
+  write capabilities declared without a scope (Token scopes). Since 2.26.2 it checks `SESSION_NAME` (Session cookie)
+  and `GOOGLE_ANALYTICS_ID` (Google tag), since 2.27.0 each phone app of `public/` (Phone app), and since 2.28.0 the
+  language files of `APP_LOCALES` (Languages). `doctor --only project` never goes online.
+  **`database`** checks the connection, the framework tables, Snap's tables, the migrations, and since 2.26.0 whether
+  MySQL allows enough connections for the PHP processes (Connections). **`packages`** (2.35.0) runs `composer audit` on `composer.lock`. It gives a
   `WARN` that names each library with a known security advisory and the `composer update` command that fixes it. It
   asks Packagist, so it is a `SKIP` when composer is not installed or there is no answer. The Docker dev server has
   composer since 2.35.1. The others check each service
@@ -94,6 +100,29 @@ The class behind it is [`Caligrafy\Doctor`](https://github.com/caligrafy/caligra
 `use` changes nothing on the pages until `public/css/designs/<name>.css` exists (G92), and says so.
 ` DESIGN_STYLE=<name> in .env. Its stylesheet public/css/designs/<name>.css is not written yet: pages keep Caligrafy's own look until it is.`
 `/caligrafy-quill:design` writes it. Learn more in [Design styles](https://github.com/caligrafy/caligrafy-quill/wiki/Design-Styles).
+
+<br/>
+
+## <a name="add"></a>`add`
+
+```text
+add [<payments | ai | push | passkeys | snap | async | facedetect> ...]: adds an optional feature
+```
+
+```bash
+php caligrafer.php add                 # lists the features, and which are installed
+php caligrafer.php add payments snap   # composer require of their SDKs, at the pinned versions
+php caligrafer.php add facedetect      # downloads the FaceDetect models into public/resources/models
+```
+
+Since 2.26.0 the SDKs that only some applications use are not installed in every project. `add` runs
+`composer require` for the feature's packages at the version Caligrafy pins, then prints ` Added <features>.` These are
+`stripe/stripe-php` for `payments`, `lucianotonet/groq-php` for `ai` (the Groq agent), `minishlink/web-push` for
+`push`, `lbuchs/webauthn` for `passkeys`, `anthropic-ai/sdk` for `snap` and `workerman/workerman` for `async`. A
+feature already there prints `already installed`, and an unknown name lists the valid ones with exit code `1`.
+`facedetect` downloads the face-api models instead, from a pinned source with each file's SHA-256 checked. A class
+that needs a missing SDK stops with a message naming the `add` command, and `doctor` reports it under Optional SDK.
+Commit `composer.json` and `composer.lock` afterwards.
 
 <br/>
 
