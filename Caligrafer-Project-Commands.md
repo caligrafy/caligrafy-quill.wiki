@@ -121,7 +121,7 @@ Composer runs it at the end of `composer create-project caligrafy/caligrafy-quil
 yourself. It prints the folder, the one next command, and what it found on this computer.
 
 ```text
- Caligrafy Quill 2.25.0 is in /Users/me/www/bookshelf. One more command sets it up:
+ Caligrafy Quill 2.37.4 is in /Users/me/www/bookshelf. One more command sets it up:
 
    cd bookshelf
    .bin/caligrafer quickstart --example
@@ -202,7 +202,7 @@ php caligrafer.php version        # also --version and -v
 ```
 
 ```text
-Caligrafy Quill 2.25.0
+Caligrafy Quill 2.37.4
 ```
 
 It is handled before anything else is loaded, so it works before `composer install` and never creates `.env`. In code, the
