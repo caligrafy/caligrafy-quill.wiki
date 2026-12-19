@@ -91,12 +91,14 @@ php caligrafer.php async check   # which capabilities it may run, and why not th
 php caligrafer.php async start   # the server, on port 8081 by default
 ```
 
-The async server is experimental (2.26.0). Its processes keep the application in memory and answer the capabilities
-channel (`GET /capabilities` and `/capabilities/{name}`) without starting the framework again. `check` prints
-`async <name>` for each capability it may run and `web <name>: <reasons>` for the others, which stay with the web
-server (superglobals, output, `exit`, global or static state, `webOnly`, a file input). `start` runs one process per CPU unless
-`--workers` says otherwise, and `--backend` passes every other request to Apache. In the production image, `ASYNC=on`
-starts it on port 80 with Apache behind it on `127.0.0.1:8080`.
+The async server is experimental. In the production image, `ASYNC=on` starts it on port 80 with Apache behind it on
+`127.0.0.1:8080`. It hands out the answers you marked public with `cache` from memory, without running your code (2.38.0,
+[public pages from memory](https://github.com/caligrafy/caligrafy-quill/wiki/Performance-and-Deployment#fast)), and passes every other request to Apache.
+With `ASYNC_CAPABILITIES=on`, or when there is no `--backend`, its processes also keep the application in memory and answer
+the capabilities channel (`GET /capabilities` and `/capabilities/{name}`, 2.26.0). `check` prints `async <name>` for each
+capability it may run and `web <name>: <reasons>` for the others, which stay with the web server (superglobals, output,
+`exit`, global or static state, `webOnly`, a file input). `start` runs one process per CPU, at least two, unless `--workers`
+says otherwise.
 
 <br/>
 

@@ -38,7 +38,7 @@ docker compose exec dev-box php caligrafer.php update --check
 ```
 
 ```text
- Updating Caligrafy Quill 2.37.3 to 2.37.4 (check: nothing is changed)
+ Updating Caligrafy Quill 2.37.4 to 2.38.0 (check: nothing is changed)
 
   replaced    framework/ (will be replaced)
   replaced    claude-plugin/ (will be replaced)
@@ -50,7 +50,7 @@ docker compose exec dev-box php caligrafer.php update --check
 ```
 
 This is an example, and the files and settings listed are those your two releases differ by. A project already on the
-latest release prints ` Caligrafy Quill 2.37.4 is the latest: nothing to update. php caligrafer.php upgrade checks application/.`
+latest release prints ` Caligrafy Quill 2.38.0 is the latest: nothing to update. php caligrafer.php upgrade checks application/.`
 
 **3. Update.**
 

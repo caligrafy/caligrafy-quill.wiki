@@ -43,7 +43,7 @@ then Apache's. A `.env.production` whose database cannot be reached prints
 
 | Layer | What the `Dockerfile` does |
 | --- | --- |
-| Base | `php:8.5-apache` |
+| Base | `php:8.6-apache` |
 | System | Debian packages over `https`, the libraries for `gd`, `zip` and `intl`, `unzip` and `git`, and Apache's `rewrite` and `headers` modules |
 | PHP | the extensions `bcmath`, `exif`, `gd` (FreeType, JPEG), `intl`, `mysqli`, `pdo_mysql` and `zip`, and the production `php.ini` |
 | Sessions | `session.save_path = "/var/lib/php/sessions"`, a folder owned by `www-data` |
@@ -91,7 +91,7 @@ The image's last line is `CMD ["sh", "docker/production/start.sh"]`. That script
    builds the class map, so the first page of a new container compiles nothing.
 5. Apache then runs in the foreground, whatever the deploy and optimize steps said, so a database that is not ready
    does not keep the site down. With `ASYNC=on` (experimental, after `php caligrafer.php add async`), the async server
-   listens on port 80 instead, answers the capabilities itself with `ASYNC_WORKERS` processes (one per CPU by default),
+   listens on port 80 instead, hands out the answers marked public with `cache` from memory (2.38.0) with `ASYNC_WORKERS` processes (one per CPU by default, at least two),
    and passes every other request to Apache on `127.0.0.1:8080`. Without Workerman installed, Apache serves everything.
 
 <br/>
