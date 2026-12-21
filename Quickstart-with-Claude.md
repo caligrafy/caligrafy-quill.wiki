@@ -28,6 +28,19 @@ Trust the folder when Claude Code asks, because that turns on the Caligrafy plug
 /caligrafy-quill:idea A reading list: I add books I want to read with their author, mark them as read, and rate them from 1 to 5.
 ```
 
+**Or add Caligrafy to Claude Code once.** With the plugin installed from GitHub for your whole computer, you can start in
+any empty folder instead of cloning first. Claude gets the framework into that folder before it builds:
+
+```bash
+claude plugin marketplace add caligrafy/caligrafy-quill
+claude plugin install caligrafy-quill@caligrafy
+mkdir myapp
+cd myapp
+claude
+```
+Then give it your idea with the same command. Inside a project, the project's own copy of the plugin runs and this one
+stays off.
+
 <br/>
 
 ## <a name="steps"></a>Describe it. Approve it. Ship it.

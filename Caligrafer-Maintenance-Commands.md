@@ -46,7 +46,7 @@ php caligrafer.php doctor --json
 ```
 
 ```text
-Caligrafy doctor (read-only): Caligrafy Quill 2.38.0
+Caligrafy doctor (read-only): Caligrafy Quill 2.38.1
 
  Database
   OK    Database: connected to mysql://mysql:3306/caligrafy (server 8.4.13)
@@ -97,7 +97,7 @@ php caligrafer.php check --json                           # for a script, CI or 
 php caligrafer.php check --rules                          # the rules, their level, gotcha and wiki page
 ```
 ```
-Caligrafy check (reads the code, runs nothing): Caligrafy Quill 2.38.0
+Caligrafy check (reads the code, runs nothing): Caligrafy Quill 2.38.1
 
  ERROR application/services/Books/SearchBooks.php:9  $input is written into the SQL of Database::execute() [sql-from-request, G2]
        -> bind it: a ? in the SQL and the value in the bindings (Database::execute($sql, [$value])), or the query builder (Book::where('title', $input['title'])), which binds every value
@@ -172,7 +172,7 @@ update [<version>] [--check] [--yes] [--no-composer]: moves the project to anoth
 | `--yes` | goes on although git has uncommitted changes |
 | `--no-composer` | prints the `composer update` command instead of running it |
 
-On the latest release it prints ` Caligrafy Quill 2.38.0 is the latest: nothing to update. php caligrafer.php upgrade checks application/.`
+On the latest release it prints ` Caligrafy Quill 2.38.1 is the latest: nothing to update. php caligrafer.php upgrade checks application/.`
 What it replaces, keeps and merges, and how to finish an update, is in
 [Updating Caligrafy](https://github.com/caligrafy/caligrafy-quill/wiki/Updating-Caligrafy).
 
