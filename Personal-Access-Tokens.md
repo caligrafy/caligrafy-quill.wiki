@@ -77,7 +77,8 @@ limited by its scopes only. [Scopes and access](https://github.com/caligrafy/cal
 gives all the rules.
 
 A revoked, expired or unknown token counts as a visitor, which gets `401` on REST and MCP. A token whose owner was
-deleted is refused.
+deleted is refused. With `Auth::accounts` (2.39.0), the owner is found with its `find`, and without it every token of a
+person is refused.
 
 <br/>
 

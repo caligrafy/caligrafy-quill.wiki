@@ -90,8 +90,8 @@ Route::snap(['assistant' => '/help', 'cards' => '/cards']);
 
 + **"Snap is almost ready" (503) on every Snap page.** The `caligrafy_snap_*` tables are missing. Run
   `php caligrafer.php snap install` or `platform install`. After an `update` to 2.23.0, run one of them locally.
-+ **`Route::snap()` without `Auth::authentication(...)` above it.** `/assistant` and `/assistant/noticed` are signed-in
-  pages, so opening them stops with "'signedIn', 'level' and 'visitorsOnly' need Auth::authentication(...) in web.php".
++ **`Route::snap()` without `Auth::authentication(...)` or `Auth::accounts(...)` above it.** `/assistant` and `/assistant/noticed` are signed-in
+  pages, so opening them stops with "'signedIn', 'level' and 'visitorsOnly' need Auth::authentication(...) or Auth::accounts(...) in web.php".
 + **Expecting `async: true` to change REST or MCP.** `#[Capability(..., async: true)]` changes only Snap, where the
   card runs in the background as a Track: Task card.
 

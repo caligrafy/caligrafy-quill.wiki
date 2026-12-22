@@ -82,6 +82,11 @@ class PartnerCallback extends Service
 }
 ```
 
+This keeps a row of `users` for each person of the other site. When the other site holds the whole account, keep no copy
+at all with `Auth::accounts` (2.39.0): a copy can be deleted here while the account lives on, and the person then signs in
+as someone new. [Keeping no copy of the accounts](https://github.com/caligrafy/caligrafy-quill/wiki/9.1-Authentication#accounts)
+shows how.
+
 Then add the two routes to `web.php`.
 
 ```php

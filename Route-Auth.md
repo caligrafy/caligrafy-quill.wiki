@@ -128,7 +128,7 @@ Route::auth(['home' => '/admin', 'level' => 1, 'messages' => ['invalid' => 'This
 
 ## Common mistakes
 
-+ **`Route::auth` without `Auth::authentication('User', 'users')` above it.** There is no user model to sign in with.
++ **`Route::auth` without `Auth::authentication('User', 'users')` above it.** There is no user model to sign in with. With `Auth::accounts` (2.39.0) it is refused too, since the passwords live on the other site.
 + **`'identifier' => 'email'` with the shipped `login.pug`.** The sign-in form posts a field named after the
   identifier, so the view needs an `email` field. For people who sign in with an email and no separate username, keep
   the address in `username` instead ([Signing in with an email](https://github.com/caligrafy/caligrafy-quill/wiki/9.1-Authentication#emailsignin)).

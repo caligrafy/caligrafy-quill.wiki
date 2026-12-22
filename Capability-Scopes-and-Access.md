@@ -88,7 +88,7 @@ the level.
 | a signed-in person | `permissions >= level` |
 | a token with an owner (`token create ... --user 7`) | the scope, and the owner's `permissions >= level` |
 | a token without an owner | the scope only, since the level does not apply |
-| a token whose owner was deleted (with authentication on) | refused |
+| a token whose owner was deleted (with authentication on), or of a person with `Auth::accounts` and no `find` | refused |
 | a guest | refused (only public capabilities) |
 
 <br/>

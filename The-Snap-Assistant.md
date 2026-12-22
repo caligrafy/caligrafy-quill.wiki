@@ -100,7 +100,7 @@ The designed cards have their own fake, `Caligrafy\Snap\Designer::$transport`. Y
   Claude models. Snap uses a structured output instead (G161).
 + **A test that fakes the planner on 2.24.0** also received the designer's requests. Since 2.24.1 the designer has its
   own fake (G162).
-+ **`/assistant` throws `LogicException`** because `Route::snap()` needs `Auth::authentication(...)` above it (G154).
++ **`/assistant` throws `LogicException`** because `Route::snap()` needs `Auth::authentication(...)` or `Auth::accounts(...)` above it (G154).
 
 <br/>
 
