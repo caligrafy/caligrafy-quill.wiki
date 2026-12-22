@@ -161,8 +161,10 @@ removes the password for good ([Selling your app](https://github.com/caligrafy/c
 **Trials of 15 minutes on the marketplace.** Once its listing is published, visitors try the app for 15 minutes (one try
 per browser without an account, 3 per account, then the app's page on caligrafy.com with its Buy panel open). Its
 owner, its maker, its buyers and the administrators are never limited. The limit applies to everyone else who opens
-the app, its own users included (G172). An app people really use belongs on the marketplace only if that is what you
-want for them. Webhooks, REST clients and agents are not limited.
+the app, its own users included (G172), unless you give them free access: on the app's page under **Listings** on
+caligrafy.com, **Free access** takes an email and an optional end date, and that person then uses the app with no
+limit until the date or until you remove them. It does not give away the prompt, the code or a managed copy.
+Webhooks, REST clients and agents are not limited.
 
 <br/>
 

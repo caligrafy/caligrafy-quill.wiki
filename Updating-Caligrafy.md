@@ -50,7 +50,7 @@ docker compose exec dev-box php caligrafer.php update --check
 ```
 
 This is an example, and the files and settings listed are those your two releases differ by. A project already on the
-latest release prints ` Caligrafy Quill 2.38.1 is the latest: nothing to update. php caligrafer.php upgrade checks application/.`
+latest release prints ` Caligrafy Quill 2.38.2 is the latest: nothing to update. php caligrafer.php upgrade checks application/.`
 
 **3. Update.**
 
