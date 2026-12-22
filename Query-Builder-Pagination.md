@@ -2,7 +2,8 @@
 with the numbers a page needs. You get the rows, how many there are in all, which page it is and how many pages there
 are. It runs two queries, a count and then the page, and only one when the page is past the last. A capability that
 returns a page serves it the same way to web pages, REST, the JS client, agents and Snap's lists. It exists since
-2.19.0.
+2.19.0. For a page that lists records, with a search and quick filters past 20, use a
+[list of records](https://github.com/caligrafy/caligrafy-quill/wiki/Lists-of-Records) (2.40.0), which pages them for you.
 
 ```php
 $page = Book::query()->orderBy('title')->paginate(2, 2);
