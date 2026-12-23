@@ -54,7 +54,7 @@ if (!in_array($context->actorType(), array('queue', 'cli'), true)) {
 | `$context->channel` | `web`, `rest`, `mcp` or `cli` |
 | `$context->user` | the user model of the signed-in person or of the token's owner (`null` otherwise) |
 | `$context->token` | the token row (`id`, `name`, `scopes`, `user_id`...), or `null` |
-| `$context->ip` | the address of the request (`REMOTE_ADDR`), or `''` outside a request (2.36.0) |
+| `$context->ip` | the address of the request (`REMOTE_ADDR`: the visitor's, also behind a proxy in the production image since 2.40.3), or `''` outside a request (2.36.0) |
 | `$context->human` | the fields of `=human()` a visitor's request sent (`_human`, `cq_website`, `cf-turnstile-response`), read for a capability declared `human: true`, or `null` (2.36.0) |
 | `$context->humanChecked` | `true` once those fields were checked for this call (the sign-up of `Route::auth` with `'human' => true` does it), so a token counts once (2.36.0) |
 | `$context->viaAction` | `true` when the call comes from `Route::action` (2.21.0), which is the only way to reach a [web-only capability](https://github.com/caligrafy/caligrafy-quill/wiki/Web-Only-Capabilities) |
