@@ -164,7 +164,10 @@ owner, its maker, its buyers and the administrators are never limited. The limit
 the app, its own users included (G172), unless you give them free access: on the app's page under **Listings** on
 caligrafy.com, **Free access** takes an email and an optional end date, and that person then uses the app with no
 limit until the date or until you remove them. It does not give away the prompt, the code or a managed copy.
-Webhooks, REST clients and agents are not limited.
+Webhooks, REST clients and agents are not limited. When a trial ends while the app is open (a game), its pages
+(Caligrafy Quill 2.40.2+) go to the app's page on caligrafy.com by themselves, rather than stopping in silence (G203).
+Signed in on caligrafy.com but no longer on Caligrafy Cloud, **Try the app** asks you to sign in again before anything is
+counted, so an owner never gets a trial instead of the app.
 
 <br/>
 
