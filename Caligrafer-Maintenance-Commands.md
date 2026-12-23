@@ -200,7 +200,7 @@ states, and what to do with each, are in [Updating Caligrafy](https://github.com
 ## <a name="plugin"></a>`plugin`
 
 ```text
-plugin: gives this project's Claude Code plugin its own source name and says where Claude Code reads it
+plugin: gives this project's Claude Code plugin its own source name and says where Claude Code reads it (--framework: the framework's own repository keeps "caligrafy"; --if-needed: silent when all is right)
 ```
 
 ```text
@@ -215,6 +215,10 @@ plugin: gives this project's Claude Code plugin its own source name and says whe
    `caligrafy-quill@<name>` for the project (`--scope project`), and, when Claude Code's copy of the plugin is older than
    the project's, refreshes it and prints ` Claude Code's copy of the plugin: <old>, now <new>`.
 3. Without `claude` (in Docker) it says to run it on your computer.
+
+`--if-needed` (2.40.1) does all of this only when something is wrong: the source is still named `caligrafy` outside the framework's own repository, Claude Code reads it from another folder, or its copy of the plugin is older. Otherwise it prints nothing. The plugin runs it each time Claude Code starts in a Caligrafy folder, so a fresh clone never keeps the framework's name ([A fresh clone](https://github.com/caligrafy/caligrafy-quill/wiki/10.-Claude-Code-Plugin#clone)).
+
+`--framework` (2.40.1) marks the framework's own repository (`.caligrafy/framework-repository`, never in git), gives its source back the name `caligrafy` if it was renamed, and registers it. A folder with an `application/` is never marked: it prints ` Not a checkout of the framework (no qa/run.sh, or an application/): projects get their own source name`.
 
 In a project with no `.claude-plugin/marketplace.json` it prints ` No .claude-plugin/marketplace.json: this project has no Claude Code plugin source (php caligrafer.php update brings it)`.
 Run it when a `/caligrafy-quill:...` command is unknown, then restart `claude` in the folder. The class behind it is
