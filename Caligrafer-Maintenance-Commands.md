@@ -64,7 +64,7 @@ Caligrafy doctor (read-only): Caligrafy Quill 2.38.2
   notifications, Snap's card views, changed framework files, and whether the templates of `application/` are up to
   date. Since 2.26.0 it also checks the production image's PHP processes (`PHP_PROCESSES`), a feature used without
   its SDK (Optional SDK, fixed with `php caligrafer.php add <feature>`), FaceDetect apps without their models, and the
-  write capabilities declared without a scope (Token scopes). Since 2.26.2 it checks `SESSION_NAME` (Session cookie)
+  write capabilities declared without a scope (Token scopes). Since 2.26.2 it checks `SESSION_NAME` (Session cookie, and `SESSION_DOMAIN` since 2.41.0)
   and `GOOGLE_ANALYTICS_ID` (Google tag), since 2.27.0 each phone app of `public/` (Phone app), and since 2.28.0 the
   language files of `APP_LOCALES` (Languages). `doctor --only project` never goes online.
   **`database`** checks the connection, the framework tables, Snap's tables, the migrations, and since 2.26.0 whether
